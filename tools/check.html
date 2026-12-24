@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><title>Check the questions</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:820px;margin:32px auto;padding:0 16px}li{margin:6px 0}.ok{color:#2f6b00;font-weight:700}.bad{color:#b3261e;font-weight:700}</style>
+<h1>Check the questions</h1>
+<p>Open this page after every change in <b>js/1-floors.js</b> or <b>js/3-questions.js</b>. It finds missing or broken parts.</p>
+<p id="sum" class="bad">The files did not load. There is probably a typing mistake in one of them. Press F12 and look at the Console.</p><ul id="out"></ul>
+<script src="../js/1-floors.js"></script><script src="../js/2-rules.js"></script><script src="../js/3-questions.js"></script>
+<script src="../js/dispatch.js"></script>
+<script>
+const bad = [], n = SIT.length, say = (i, t) => bad.push(`${i + 1}. ${SIT[i]?.n || '?'}: ${t}`);
+for (const [name, list] of Object.entries({ FEEL, STEPS, LX, CLUE, CHK })) if (list.length !== n) bad.push(`${name} has ${list.length} rows, but SIT has ${n} people. They must be equal.`);
+SIT.forEach((q, i) => {
+  if (q.h !== i) say(i, `h must be ${i}`);
+  if (q.a.length !== 3) say(i, 'needs exactly 3 answers');
+  if (q.a.filter((a) => a.st === 3).length !== 1) say(i, 'needs exactly one best answer (st: 3)');
+  if (STEPS[i]?.length !== 3) say(i, 'STEPS needs 3 steps');
+  if (CLUE[i]?.length !== 2) say(i, 'CLUE needs 2 questions');
+  if (CHK[i]?.length !== 5) say(i, 'CHK needs 5 texts: question, right, wrong, wrong, why');
+  (LX[i] || []).forEach((l) => LAW[l[0]] || say(i, `the law "${l[0]}" is not in LAW`));
+  q.a.forEach((a, k) => {
+    const mood = FEEL[i]?.[k]?.[0];
+    if (!/^[huas]\|/.test(FEEL[i]?.[k] || '')) say(i, `answer ${'ABC'[k]}: FEEL must start with h| u| a| or s|`);
+    if ((a.st === 3) !== (mood === 'h')) say(i, `answer ${'ABC'[k]}: only the best answer is happy (h|)`);
+    if (a.to == null) { if (a.st === 3) say(i, 'the best answer must lead to a division'); return; }
+    if (!FLOORS[a.f]?.names?.[a.to]) say(i, `answer ${'ABC'[k]}: room ${a.to} on floor ${a.f} has no name in PLAN`);
+    if (a.st < 3 && !REF[`${i}.${k}`]) say(i, `answer ${'ABC'[k]}: REF['${i}.${k}'] is missing (where does this division send the person?)`);
+  });
+});
+document.getElementById('sum').className = bad.length ? 'bad' : 'ok';
+document.getElementById('sum').textContent = bad.length ? `${bad.length} problem(s) found:` : `All ${n} questions are complete.`;
+document.getElementById('out').innerHTML = bad.map((t) => `<li>${t}</li>`).join('');
+</script></html>

@@ -1,0 +1,92 @@
+#tabs{grid-template-columns:1fr 1fr 1.15fr}
+#tabs #parkBtn{background:#c5ed85;color:#15332c;font-size:14px}
+.returnLink{background:#c5ed85;color:#17312d;text-align:left;padding:13px 16px;font-weight:750}
+#campus{width:min(1420px,96vw);max-width:none;height:min(920px,94dvh);max-height:none;border:none;padding:0;border-radius:20px;color:#183430;background:#f6f8f6;overflow:hidden;color-scheme:light}
+#campus::backdrop{background:#0b1f25cc;backdrop-filter:blur(5px)}
+#campus[open]{display:flex;flex-direction:column}
+.parkTop,.parkNav{display:flex;align-items:center;gap:10px}
+.parkTop{padding:14px 20px;background:#112f2e;color:#fff;font-size:14px}
+.parkTop span{margin-left:auto}
+.parkTop b{color:#c5ed85}
+.parkTop button,.parkNav button,.backMap,.location{color:white;background:#284543;padding:10px 14px;font-weight:700}
+.parkTop .brand{color:#c5ed85;font-size:21px;padding:4px;background:none}
+.parkTop button:last-child{font-size:22px;line-height:1}
+.parkBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(358px,34vw,455px)}
+.parkView{background:#162f30;display:grid;place-items:center;position:relative;overflow:hidden;min-height:0;isolation:isolate}
+.parkView:before{content:"";position:absolute;inset:-20px;z-index:-1;background:linear-gradient(#122b2d66,#122b2d99),url(../assets/towers.png) center/cover;filter:blur(13px)}
+.aerial{position:relative;width:100%}
+.aerial img{width:100%;display:block}
+.indoor>img{position:absolute;width:100%;height:100%;object-fit:cover}
+.backMap,.location{position:absolute;left:18px;background:#102824e8}
+.backMap{top:18px}
+.location{bottom:16px;border-radius:9px;font-size:14px}
+.pin{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);background:#12332ff2;color:white;padding:10px 15px;box-shadow:0 4px 14px #0006;border:1px solid #ffffff80;font-weight:700;border-radius:22px}
+.pin:before{content:"";display:inline-block;width:9px;height:9px;background:#b7ee65;border-radius:50%;margin-right:7px}
+.pin:hover,.parkTop button:hover,.parkNav button:hover,.backMap:hover{background:#427456;color:white}
+.parkPanel{overflow:auto;overscroll-behavior:contain;padding:18px 22px 36px;font-size:15px;line-height:1.45}
+.parkPanel h2{font-size:24px;line-height:1.15;margin:20px 0 6px;letter-spacing:-.6px}
+.parkPanel h3{margin:0;font-size:17px}
+.parkPanel p{margin:5px 0 12px;color:#506361}
+.parkNav{gap:5px;flex-wrap:wrap}
+.parkNav button{font-size:13px;flex:auto;padding:10px 5px;color:#1e3c36;background:#e2eae6}
+.parkNav button:last-child{background:#bced77;color:#17342e}
+.parkPanel section,.diary,.parkPanel blockquote,.parkPanel .notice{margin:12px 0;padding:14px;border-radius:14px;background:#e7efea}
+.parkPanel blockquote{font-size:17px;line-height:1.5;font-weight:550;border-left:4px solid #82b641;margin:12px 0 18px}
+.parkPanel .notice{background:#dff4bd;color:#233e22}
+.diary summary{cursor:pointer;font-weight:700}
+.parkPanel .move,.alertPark{display:grid;grid-template-columns:1fr auto;text-align:left;width:100%;background:#fff;border:1px solid #d5e2da;border-radius:13px;padding:13px 15px;margin:8px 0;gap:3px 8px;box-shadow:0 2px 3px #16302408}
+.parkPanel .move span{grid-column:1/-1;color:#52655f;font-size:13px}
+.parkPanel .move b{color:#487421}
+.parkPanel .move:hover:enabled{border-color:#72a73f;background:#f6ffe8}
+.parkPanel .move:disabled{opacity:.65;background:#e7ebe9}
+.alertPark{background:#ffead6;color:#873b18;font-weight:700}
+.parkPanel progress{clear:both;display:block;width:100%;accent-color:#72a73f;height:10px;margin:6px 0}
+.parkPanel footer,.parkPanel .log{padding:12px 0;border-top:1px solid #dae4df;font-size:13px;margin-top:16px}
+.parkPanel .rank{font-weight:700}
+#officeView{position:absolute;inset:0;background:#193438 center/cover}
+#officeView[hidden],.photomode #tower,.photomode #zoom,.photomode #say svg,.photomode #say .bub:before{display:none}
+#viewMode{position:absolute;top:16px;right:16px;background:#193438;color:white;border-radius:24px;padding:11px 16px;font-size:14px;font-weight:700}
+.photomode #say{left:5%;right:5%;justify-content:center}
+.photomode #say .bub{max-width:600px}
+#officeView div{position:absolute;left:50%;top:74px;transform:translateX(-50%);border-radius:24px;background:#102a2ad9;color:white;display:flex;align-items:center;font-size:14px;white-space:nowrap}
+#officeView button{background:none;color:white;padding:8px 16px;font-size:21px}
+@media(max-width:860px){
+ #campus{width:100vw;height:100dvh;border-radius:0}
+ .parkTop{padding:7px 10px;gap:5px;flex-wrap:wrap;font-size:12px}
+ .parkTop .brand{font-size:17px}
+ .parkTop button{padding:8px;font-size:12px}
+ .parkTop span{order:4;width:100%;text-align:center}
+ .parkTop button:last-child{margin-left:auto}
+ .parkBody{grid-template-columns:1fr;grid-template-rows:min(64vw,32dvh) minmax(0,1fr)}
+ .parkView{container-type:size}
+ .aerial{width:min(100%,150cqh)}
+ .pin{font-size:12px;padding:7px 10px}
+ .pin:before{width:6px;height:6px;margin-right:4px}
+ .parkPanel{padding:12px 14px 40px}
+ .parkPanel h2{font-size:21px;margin-top:14px}
+ .location,.backMap{font-size:12px;left:10px;padding:8px}
+ .location{bottom:10px}.backMap{top:10px}
+ #viewMode{right:8px;top:45px;font-size:12px;padding:8px 12px}
+ #officeView div{top:auto;bottom:10px;font-size:12px}
+}
+@media(max-height:530px){.parkBody{grid-template-rows:1fr;grid-template-columns:42% 58%}.aerial{width:100%}.parkView{overflow:auto}.pin{padding:7px;font-size:11px}}
+
+
+.portrait{display:inline-block;width:64px;height:64px;flex:none;border-radius:50%;background:url(../assets/visitors.png) no-repeat;background-size:700% 400%;box-shadow:0 0 0 3px white,0 2px 12px #15252426}
+.portrait.contact{background-image:url(../assets/contacts.png);background-size:800% 500%}
+#say .portrait{width:106px;height:106px;margin:0 16px 35px 0}
+.parkPanel .portrait{float:left;margin:0 15px 12px 0}
+.parkPanel>.portrait{margin-top:16px;margin-bottom:8px}
+.parkPanel .peer{font-size:14px;color:#42634a}
+.nextActions{grid-template-columns:1fr 1fr}
+.nextActions button{font-size:14px;line-height:1.25;padding:10px;text-align:center}
+@media(max-width:860px){.who .portrait{width:52px;height:52px}.who .mug,.who .crew{grid-row:1/3}}
+/* Founder with a feeling, and the colleague of a division (js/folk.js draws the picture) */
+.mug{position:relative;display:inline-flex;flex:none;align-self:center;justify-self:start}
+.mug svg,#say .mug svg,.who .mug svg{position:absolute;right:-5px;bottom:-4px;width:26px;height:26px;margin:0;fill:none;stroke:#10292a;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #0006)}
+.mug circle{stroke:#fff;stroke-width:1.6;fill:#ffd45e}.mug.happy circle{fill:#b7e06a}.mug.angry circle{fill:#ff9b85}.mug.sad circle{fill:#9fcdf0}
+.crew,#say .crew,.who .crew{width:62px;height:62px;flex:none;border-radius:50%;object-fit:cover;background:#cfe3b0;box-shadow:0 0 0 2px #b9de76}
+@media(prefers-reduced-motion:no-preference){
+ .mug.happy{animation:mugHop .7s ease-in-out 3}.mug.angry{animation:mugShake .32s linear 5}.mug.sad{animation:mugSink 2.6s ease-in-out infinite}.mug.unsure svg{animation:mugTilt 1.8s ease-in-out infinite}
+}
+@keyframes mugHop{50%{transform:translateY(-7px)}}@keyframes mugShake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}@keyframes mugSink{50%{transform:translateY(3px)}}@keyframes mugTilt{50%{transform:rotate(-14deg)}}

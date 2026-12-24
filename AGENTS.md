@@ -1,0 +1,53 @@
+# Instructions for AI assistants (Claude, GPT, Codex)
+
+IT-Park Tycoon is a browser game set in the real IT-Park tower in Tashkent. Founders arrive with a business or legal question. The player asks two questions, chooses one of three answers, goes with the person to the right division, follows three steps and passes a quick check. Every case must end solved.
+
+## Before you change anything
+1. Read `CHANGES.md`. Another assistant may be working here too.
+2. Read the newest version of the file from disk. Never write a file back from memory.
+3. Change only the files the user gave you. Keep edits small. Do not reformat a whole file.
+
+## After you change something
+1. Open `tools/check.html`. It must say that all questions are complete.
+2. If Python and Playwright are available, run `python tools/test_game.py`. `problems` must be empty.
+3. Look at the game at 1280 px and at 390 px wide.
+4. Add one line to `CHANGES.md`: date, who, files, what.
+
+## How the code works
+- Plain HTML, CSS and JavaScript. No framework, no build step. It must work with a double-click, so do not use ES modules, `fetch` of local files or npm packages.
+- The scripts load in the order written in `index.html` and share one global scope. Do not declare the same name twice.
+- `S` is the saved state (`localStorage` key `itpark-tycoon-1`). `S.story` is the current case. If you change its shape, raise `v` in `freshStory()` and convert old saves in `start()`.
+- Phases of a case, `S.story.ph`: `ask` > `go` > `sent` (wrong door or wrong advice) > `go` > `plan` (three steps) > `check` > `result`. Outside a case: `end`, `menu`.
+- Drawing is a canvas in isometric view: `P(x, y, z)` gives the screen point, `box()` draws a block, `add(L, x, y, fn)` puts a thing in the drawing order. In `box()` use 6-digit colours (`#ffffff`, not `#fff`).
+
+- The map is drawn by `js/overview.js`: floor pictures from `assets/floor-*.png`, then people, the name plate of the division and the labels. `js/5-drawing.js` is only the fallback while the pictures load.
+- 3D people live in `js/folk.js`. `Folk(THREE).human(id, female, kind)` builds a person, `.gait()` moves it, `.feel('calm' | 'happy' | 'unsure' | 'cross')` changes the face. Do not put photos on 3D heads.
+- `LOOKS` in `js/folk.js` has one short code per person in the same order as `SIT` (hair, glasses, beard). Keep it like the photo portrait. After a change run `python tools/make_figures.py`.
+- `Crew.who(floor, room)` gives the colleague of a division. The map, the story card and the 3D walk use the same one.
+- If a founder would stand behind a wall or on the stairs in a floor picture, correct the spot in `doorOf()` in `js/4-story.js`.
+
+## How to add a person
+All lists in `js/3-questions.js` have the same order. Person number `i` needs a row in each of them:
+
+| List | Row |
+|---|---|
+| `SIT` | `{n, b, h, short, q, niz, a}`: name, business, `h` = i, short text, question, duty of the division, 3 answers |
+| `FEEL` | 3 lines, `'h|text'`: h happy (only the best answer), u unsure, a angry, s sad |
+| `STEPS` | 3 pairs `[short step, detail]` |
+| `LX` | laws: `[key in LAW, [[point, meaning], ...], optional note]`, or `[]` |
+| `CLUE` | 2 pairs `[question, reply]` |
+| `CHK` | `[question, right answer, wrong, wrong, why]` |
+| `REF` | `'i.k': 'text'` for each answer that leads to the wrong division |
+
+An answer is `{t, f, to, st, cr, rep, h, r}`: text, floor, room number, stars, credits, reputation, result title, result text. No `f` and `to` means it is the player's own advice. `st: 3` is the best answer, and there is exactly one. `st: 2` is half right, `st: 1` is wrong. Room numbers are the positions in `PLAN` in `js/1-floors.js`, starting from 0.
+Chapters are in `CH` in `js/4-story.js`. Chapters 1 to 4 are in `js/3-questions.js`, chapters 5 to 9 in `js/dispatch.js`.
+Men are listed by number in `lookOf()`, because they get short hair.
+
+## Rules for the content
+- **Never invent a law, number, date or duty.** Check it on lex.uz or an official IT-Park page and add it to `SOURCES.md`. If you cannot confirm it, leave it out and tell the user.
+- A real division never gives wrong advice. If it is the wrong door, it explains its job and names the right division.
+- Send each question to the division that has this duty in its regulation (nizom).
+- The people are invented. Do not use names, faces or photos of real employees.
+- Write IT-Park with a hyphen. Use simple, short English and the en dash or a comma, not the long dash.
+- Brand colours: `#7dba28` green, `#1e1e1e` black, `#d9d9d9` grey, white. Font: Gilroy, with Montserrat as the replacement.
+- This is not legal advice. Keep the note in the first question.

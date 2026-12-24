@@ -1,0 +1,106 @@
+﻿:root{--ink:light-dark(#162828,#f4f5ef);--dim:light-dark(#536263,#bac6c6);--soft:light-dark(#f3f5f3,#283231);--teal:light-dark(#32634b,#bfde94);--hot:#89b94c;--edge:light-dark(#dce3df,#445453)}
+body{font-family:"Segoe UI",Arial,sans-serif;font-weight:400}
+body>header{padding:8px 20px;box-shadow:0 1px 0 #1427211a}
+h1 img{height:44px}h1 span{font-size:19px;font-weight:600;border-left:1px solid #98a7a7;padding:6px 0 6px 16px;margin-left:14px;letter-spacing:-.45px}
+button,#tabs button,#story button,#build button{border-radius:7px}
+#stats{gap:0}
+.stat{display:flex;align-items:baseline;gap:6px;background:none;border-left:1px solid var(--edge);border-radius:0;font-size:13px;line-height:1.25;padding:3px 14px;font-variant-numeric:tabular-nums}
+.stat b{margin:0;font-size:17px;font-weight:600}
+#inc{color:var(--teal)}
+#speed{gap:1px;background:var(--soft);padding:3px;border-radius:8px}
+#speed button{height:32px;min-width:37px;font-size:13px;border-radius:6px}
+#speed [aria-pressed=true],#tabs [aria-selected=true]{background:#183936;color:white}
+#tower{width:52px;border-radius:11px;padding:5px;gap:3px;box-shadow:0 5px 22px #10191845}
+#tower::before{content:'FLOOR';font-size:9px;font-weight:600;color:#e1eae7;text-align:center;letter-spacing:1px;padding:6px 0}
+#tower button,#tower button.lock{border-radius:6px;background:transparent;font-size:15px;font-weight:600}
+#tower button:hover{background:#ffffff25}
+#tower button[aria-pressed=true]{background:#d6edab;color:#162d26;box-shadow:none}
+#tower em{background:#f7fbe8;border:1px solid #687e70;color:#183936;line-height:20px;width:22px;height:22px;border-radius:6px;font-size:12px}
+#walkStart,#viewMode,#explore,#zoom button{background:#132826ec;color:white;border:1px solid #ffffff40;box-shadow:0 3px 12px #0b191a28;border-radius:8px;font-size:13px;font-weight:600;height:38px;padding:0 14px;backdrop-filter:blur(12px)}
+#walkStart{background:#f7fcf6;color:#183936;top:16px}
+#explore span{background:#ffffff22;border-radius:4px;color:white}
+#zoom button{font-size:20px;width:39px;padding:0}
+#zoom button:disabled{color:#ccd4d3}
+#zoom{bottom:20px;right:20px;gap:3px}
+#walkStart:hover,#viewMode:hover,#explore:hover,#zoom button:enabled:hover{background:#dbf3b8;color:#14352b}
+#explore:hover span{color:#14352b}
+#toast{z-index:3}
+aside{padding:20px 22px;gap:24px}
+#tabs{border-radius:9px;background:var(--soft)}
+#tabs #parkBtn{background:none;color:var(--ink)}
+#tabs button{min-height:36px;font-size:14px;font-weight:600}
+#tabs button:not([aria-selected=true]):hover{background:var(--edge)}
+#story .dots{gap:4px}
+#story .dots i{border-radius:2px;height:3px}
+#story .top h2{font-size:19px;font-weight:600;letter-spacing:-.42px}
+#story .lnk{font-size:13px;font-weight:600;color:var(--teal)}
+#story{gap:20px}
+#story h2{font-size:16px;font-weight:600;margin-bottom:11px;letter-spacing:-.25px}
+#story button.clue{font-size:14px;line-height:1.4;color:var(--ink);font-weight:500;padding:13px;text-align:left;background:var(--soft);border:1px solid transparent}
+#story button.clue:hover{border-color:#79a974}
+#story .ans{box-shadow:none;padding:15px 12px;gap:12px;align-items:center}
+#story .ans i{border-radius:6px;font-size:14px;background:#193635;color:white;width:27px;height:27px;line-height:27px}
+#story .ans b{font-size:15px;font-weight:600;line-height:1.35}
+#story .ans span{font-size:13px;margin-top:4px}
+#say{left:24px;right:auto;bottom:20px;width:fit-content;max-width:calc(100% - 158px);border-radius:12px;background:#102423f5;color:white;align-items:center;padding:16px 20px;gap:15px;box-shadow:0 8px 24px #15222038;border:1px solid #ffffff25}
+#say .bub{background:none;padding:0;box-shadow:none;margin:0;max-width:400px}
+#say .portrait{width:62px;height:62px;margin:0;box-shadow:0 0 0 1px #ffffff65}
+#say .bub:before{display:none}
+#say small,#say span:not(.wd){color:#c0cdca;font-size:13px}
+#say small b,#say em{color:#d2eba6;font-weight:600}
+#say p{font-size:17px;line-height:1.38;font-weight:500}
+#campus,#tour{border-radius:12px}
+#walkTop>span,#walkTop button,#walkHelp,#use3,#walkPanel{border-radius:9px;font-weight:600}
+#use3,#hintTour,.returnLink{background:#d6edab;color:#17322b}
+@media(min-width:861px) and (max-width:1100px){
+ body{grid-template-columns:76px minmax(0,1fr) 360px}
+ body>header{gap:12px;padding:8px 12px}.stat{padding:3px 8px;font-size:12px}
+ #walkStart,#viewMode,#explore{padding:0 9px;font-size:12px}
+ #say{left:14px;max-width:calc(100% - 133px)}
+}
+@media(max-width:860px){
+ body>header{padding:5px 10px 9px}
+ h1 img{height:34px}h1 span{font-size:15px;margin-left:8px;padding-left:9px}
+ #speed button{min-width:32px;height:31px;font-size:12px}
+ #stats .stat{font-size:11px;padding:0 2px;gap:3px;justify-content:center}
+ #stats .stat:first-child{border:none}
+ .stat b{font-size:14px}
+ body.tale{grid-template-rows:auto minmax(0,37%) minmax(0,1fr)}
+ #walkStart,#viewMode,#explore{top:6px;height:29px;font-size:11px;padding:0 8px;border-radius:6px}
+ #explore{left:6px;right:auto}#explore span{font-size:10px;padding:1px 3px}
+ #walkStart{left:53%}#viewMode{right:6px}
+ #zoom{bottom:7px;right:7px}#zoom button{width:31px;height:31px}
+ #tower{width:35px;margin:34px 0 0 5px;gap:1px;padding:3px;max-height:calc(100% - 38px);overflow:auto}
+ #tower:before{display:none}#tower button{font-size:13px;height:clamp(24px,4vh,40px)}
+ aside,.tale aside{padding:10px 14px 20px;gap:13px}
+ #story{gap:13px}#story .top h2,#story h2{font-size:16px}
+ #story button.clue,#story .ans{padding:10px}
+ #story .ans b{font-size:14px}
+}
+
+#campus .pin{font-weight:600;border-radius:7px;font-size:13px;box-shadow:0 2px 8px #0b1d2540}
+#campus .pin:before{width:7px;height:7px;background:#ceeaa2}
+#tower small{font-size:10px;margin-top:3px}
+@media(max-width:560px){
+ #campus .pin{padding:6px 8px;font-size:11px}
+ #walkStart{left:50%}
+ #explore span{display:none}
+}
+@media(max-width:365px){
+ #walkStart,#explore,#viewMode{padding:0 6px;font-size:10px}
+ #speed button{min-width:27px;padding:0 5px}
+ #stats .stat{font-size:10px}
+}
+/* The fixed buttons reach the very end of the panel, so no text shows below them. */
+#story .act{bottom:-20px;margin-bottom:-20px;padding-bottom:20px}
+#toast{top:62px;z-index:4}@media(max-width:860px){#toast{top:44px;font-size:13px;padding:7px 14px;width:max-content}}
+/* Answer letters beside the floor numbers must not be cut off or cover the number. */
+#tower em{right:-17px;top:3px}#tower em+em{right:-39px}
+@media(max-width:860px){#tower{overflow:visible}#tower em{right:-18px;top:2px;width:19px;height:19px;line-height:17px;font-size:11px}#tower em+em{right:-37px}.who .crew{width:52px;height:52px}}
+/* A phone held sideways: map on the left, panel on the right. */
+@media(max-width:860px) and (max-height:520px) and (min-aspect-ratio:13/10){
+ body,body.tale{grid-template:auto minmax(0,1fr)/44px minmax(0,1fr) minmax(280px,42%)}
+ body>header{flex-wrap:nowrap;padding:4px 10px}body>header h1 img{height:28px}h1,#speed{flex:none}#stats{width:auto;flex:1 1 0;min-width:0}
+ aside,.tale aside{grid-column:3}
+ #tower{margin-top:0}#tower button{height:clamp(24px,7.5vh,36px)}
+}
