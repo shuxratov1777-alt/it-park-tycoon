@@ -313,6 +313,12 @@ cv.addEventListener('click', (e) => {
     $('ans'+hit)?.focus();
     return;
   }
+  const box = cv.getBoundingClientRect();
+  const mx = e.clientX - box.left, my = e.clientY - box.top;
+  if (Day.hitAt(mx, my)) return;
+  const someone = Overview.personAt(mx, my);
+  if (someone) return Grow.think(someone);
+  if (Day.board()) return;
   const b = cv.getBoundingClientRect(),
     a = (e.clientX - b.left - ox) / T,
     c = ((e.clientY - b.top - oy) / T) * 2,
@@ -345,13 +351,13 @@ for (const [t, v] of [
   });
 let last = 0;
 function loop(t) {
-  if ($('walk3d')?.open || $('campus').open || document.getElementById('tour')?.open) { last=t; requestAnimationFrame(loop); return; }
+  if ($('academy')?.open || $('walk3d')?.open || $('campus').open || document.getElementById('tour')?.open) { last=t; requestAnimationFrame(loop); return; }
   const dt = Math.min(0.1, (t - last) / 1000);
   last = t;
   storyTick(dt * Math.max(1, S.speed), dt);
-  const hold = tab === 'story' && live() && S.story.ph !== 'go';
+  const hold = tab === 'story' && (Day.board() || (live() && S.story.ph !== 'go'));
   if (S.speed) {
-    if (!hold) acc += (dt * S.speed) / 2;
+    if (!hold) acc += (dt * S.speed) / 8; // a day in the tower is 8 seconds; a work day pays Grow.WEEK of them
     while (acc >= 1) {
       acc--;
       newDay();
@@ -407,7 +413,8 @@ function start(d) {
     }
   }
   Park.init();
-  setTab(d?.tab || (live() ? 'story' : 'build'));
+  if (!S.goals) Grow.check(true); // an old save gets the stars it has already earned
+  setTab(d?.tab || (live() || Day.on() ? 'story' : 'build'));
   sel =
     d?.sel ??
     Math.max(

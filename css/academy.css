@@ -1,0 +1,44 @@
+#learn{background:#194139;color:#fff;font-size:14px;padding:9px 15px;font-weight:600}
+#academy{width:min(1090px,96vw);height:min(810px,95dvh);max-width:none;max-height:none;padding:0;border:0;border-radius:16px;background:white;color:#16312c;color-scheme:light;overflow:hidden}
+#academy::backdrop{background:#091d23b8;backdrop-filter:blur(6px)}
+#academy[open]{display:grid;grid-template-columns:39% 61%}
+.eduCover{background-position:center;background-size:cover;display:flex;align-items:end;padding:32px;color:#fff;font-size:28px;line-height:1.1}
+.eduMain{display:flex;flex-direction:column;min-height:0}
+.eduNav{padding:14px 22px;display:flex;gap:8px;border-bottom:1px solid #dce6de}
+.eduNav select{margin-left:auto;border:1px solid #dce6de;font:inherit;border-radius:8px;padding:6px}
+.eduBody{padding:24px 32px 40px;overflow:auto;overscroll-behavior:contain;line-height:1.5;overflow-wrap:anywhere}
+#academy h2{font-size:26px;margin:8px 0 14px;letter-spacing:-.5px}
+#academy h3{font-size:18px;margin:16px 0 8px}
+#academy button,#lessonDone,#lessonExit{font-weight:600;padding:10px 15px;background:#ebf2ed;margin:3px;color:#173d35;text-align:left}
+#academy .mode,#academy .choice,#academy .primary{display:block;width:100%;border:1px solid #d6e4db;background:white;padding:13px 16px;margin:9px 0}
+#academy .primary,#academy .mode:first-of-type,#lessonDone,#lessonExit{background:#174039;color:white}
+#academy .mode:first-of-type small{color:#d7eee4}
+#academy button:hover{outline:2px solid #80b642}
+#academy small,#academy footer{display:block;color:#506961;font-size:14px;margin:3px 0}
+#academy footer{font-size:12px;margin-top:24px}
+#academy article,#academy blockquote,#academy .wrong{border-radius:10px;background:#f0f6ee;margin:14px 0;padding:16px}
+#academy blockquote{border-left:3px solid #83b445;background:#f5f6f5;font-size:18px}
+#academy p{margin:8px 0}
+#academy .wrong{background:#fff1df;color:#703a14}
+#academy summary{cursor:pointer;font-weight:600;margin-top:10px}
+#academy details{font-size:14px}
+#academy .hours{font-size:20px;font-weight:700}
+#lessonExit{position:absolute;top:16px;right:14px;z-index:5}
+.lesson #walkHelp,.lesson #pad3,.lesson #walkTop button,.lesson #walkPanel .walkHead button{display:none}
+.lesson #walkCanvas,.lesson #use3{pointer-events:none}
+.lesson #walkPanel{max-height:45vh}
+@media(max-width:1090px){#learn{padding:7px 9px;font-size:12px}body>header{gap:6px}}
+@media(max-width:740px){
+ #academy[open]{grid-template-columns:1fr;grid-template-rows:12% 88%}
+ .eduCover{padding:14px;font-size:18px}
+ .eduNav{padding:6px}.eduBody{padding:12px 16px 36px}
+ #academy h2{font-size:21px}
+ #academy button{padding:8px 10px}
+ #lessonExit{top:60px;font-size:12px}
+}
+@media(max-width:530px){h1 span{display:none}h1 img{height:29px}#speed button{min-width:25px;padding:0 5px}#learn{padding:8px 6px}}
+
+#gameLanguage{background:var(--panel);color:var(--ink);font-size:13px;border:1px solid var(--edge);border-radius:6px;height:34px}
+#story>button.go{background:#18423b;color:white;padding:12px}
+@media(max-width:1160px){body>header{gap:5px;padding-inline:8px}.stat{padding-inline:5px}h1 span{display:none}}
+@media(max-width:540px){#gameLanguage{font-size:11px;height:29px}#learn{font-size:11px}h1 img{height:25px}#speed button{font-size:11px;min-width:22px;padding:0 3px}}

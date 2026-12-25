@@ -1,4 +1,4 @@
-"""Draws assets/commute.png again: 8 people x 8 directions x 13 frames (12 steps and standing), from js/folk.js.
+"""Draws assets/commute.webp again: 8 people x 8 directions x 13 frames (12 steps and standing), from js/folk.js.
 Needs Python, Playwright and Pillow. Run from the project folder: python tools/make_figures.py"""
 import base64
 import io
@@ -22,4 +22,4 @@ with sync_playwright() as p:
           k.drawImage(e.domElement,x,y,96,160);sc.remove(o.root)}
         e.dispose();e.forceContextLoss();return out.toDataURL('image/png')}""",[id,f])
         sh.paste(Image.open(io.BytesIO(base64.b64decode(r.split(',')[1]))),(0,v*8*160))
-    sh.save(ROOT/'assets'/'commute.png');print(sh.size);b.close()
+    sh.save(ROOT/'assets'/'commute.webp');print(sh.size);b.close()

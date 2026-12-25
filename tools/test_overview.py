@@ -14,7 +14,7 @@ with sync_playwright() as pw:
         page.wait_for_function("typeof Overview!=='undefined' && !!W")
         page.evaluate("""async()=>{
           for(const name of [...Object.keys(PLAN).map(f=>'floor-'+f),'kit','commute','towers']){
-            const i=new Image(); i.src='assets/'+name+'.png'; await i.decode()
+            const i=new Image(); i.src='assets/'+name+'.webp'; await i.decode()
           }
         }""")
         page.wait_for_timeout(3800)

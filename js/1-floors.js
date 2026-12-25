@@ -143,13 +143,14 @@ const PLAN = {
 // materials come from the floor 6 video and are used on every floor
 const MAT = { floor: '#c6b59f', wall: '#e9dfd0', tile: '#c3c5c6' },
   CARPET = { meet: '#bfa88b', cafe: '#d9d2c6', lounge: '#cbb79c', office: '#b9a183' };
-const NEED = { 5: [0, 0], 6: [4000, 25], 9: [16000, 80], 10: [45000, 180], 11: [110000, 350] };
+// what a floor needs: credits and floor stars (the goals are in js/grow.js)
+const NEED = { 5: [0, 0], 6: [2500, 1], 9: [7000, 3], 10: [14000, 6], 11: [24000, 9] };
 const FLOORS = Object.fromEntries(
   Object.entries(PLAN).map(([f, p]) => [
     f,
     {
       cost: NEED[f][0],
-      rep: NEED[f][1],
+      stars: NEED[f][1],
       rooms: p.map((r) => r[0]),
       names: p.map((r) => r[1]),
       fix: p.map((r) => r[2]),

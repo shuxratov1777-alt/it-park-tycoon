@@ -1,4 +1,4 @@
-#tabs{grid-template-columns:1fr 1fr 1.15fr}
+#tabs{grid-template-columns:1fr .8fr 1fr 1.15fr}
 #tabs #parkBtn{background:#c5ed85;color:#15332c;font-size:14px}
 .returnLink{background:#c5ed85;color:#17312d;text-align:left;padding:13px 16px;font-weight:750}
 #campus{width:min(1420px,96vw);max-width:none;height:min(920px,94dvh);max-height:none;border:none;padding:0;border-radius:20px;color:#183430;background:#f6f8f6;overflow:hidden;color-scheme:light}
@@ -13,7 +13,7 @@
 .parkTop button:last-child{font-size:22px;line-height:1}
 .parkBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(358px,34vw,455px)}
 .parkView{background:#162f30;display:grid;place-items:center;position:relative;overflow:hidden;min-height:0;isolation:isolate}
-.parkView:before{content:"";position:absolute;inset:-20px;z-index:-1;background:linear-gradient(#122b2d66,#122b2d99),url(../assets/towers.png) center/cover;filter:blur(13px)}
+.parkView:before{content:"";position:absolute;inset:-20px;z-index:-1;background:linear-gradient(#122b2d66,#122b2d99),url(../assets/towers.webp) center/cover;filter:blur(13px)}
 .aerial{position:relative;width:100%}
 .aerial img{width:100%;display:block}
 .indoor>img{position:absolute;width:100%;height:100%;object-fit:cover}
@@ -72,8 +72,8 @@
 @media(max-height:530px){.parkBody{grid-template-rows:1fr;grid-template-columns:42% 58%}.aerial{width:100%}.parkView{overflow:auto}.pin{padding:7px;font-size:11px}}
 
 
-.portrait{display:inline-block;width:64px;height:64px;flex:none;border-radius:50%;background:url(../assets/visitors.png) no-repeat;background-size:700% 400%;box-shadow:0 0 0 3px white,0 2px 12px #15252426}
-.portrait.contact{background-image:url(../assets/contacts.png);background-size:800% 500%}
+.portrait{display:inline-block;width:64px;height:64px;flex:none;border-radius:50%;background:url(../assets/visitors.webp) no-repeat;background-size:700% 400%;box-shadow:0 0 0 3px white,0 2px 12px #15252426}
+.portrait.contact{background-image:url(../assets/contacts.webp);background-size:800% 500%}
 #say .portrait{width:106px;height:106px;margin:0 16px 35px 0}
 .parkPanel .portrait{float:left;margin:0 15px 12px 0}
 .parkPanel>.portrait{margin-top:16px;margin-bottom:8px}

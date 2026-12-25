@@ -85,4 +85,34 @@ Floor 6 photos and video informed the surfaces, lighting, furniture and lounge. 
 
 ## Architectural overview
 
-The floor images in assets/floor-*.png were generated using projected game plans and the supplied sixth-floor reference photos. They represent the office for gameplay. The exterior in assets/towers.png is an AI-generated interpretation informed by the [IT Park photograph published by Spot](https://www.spot.uz/ru/2023/02/07/edusession/). The source photograph is not bundled. The city background and campus activity locations are illustrative. The character and furniture sheets in assets/commute.png and assets/kit.png were rendered from the game's Three.js models.
+The floor images in assets/floor-*.webp were generated using projected game plans and the supplied sixth-floor reference photos. They represent the office for gameplay. The exterior in assets/towers.webp is an AI-generated interpretation informed by the [IT Park photograph published by Spot](https://www.spot.uz/ru/2023/02/07/edusession/). The source photograph is not bundled. The city background and campus activity locations are illustrative. The character and furniture sheets in assets/commute.webp and assets/kit.webp were rendered from the game's Three.js models.
+
+## Training
+
+The guide uses the 37 Nizom duty files indexed above. Each entry identifies its source section and the first ten hexadecimal characters of its file SHA-256. The six detailed training tasks use the original Uzbek wording of section 2.1 in files 16, 29, 31, 13, 11 and 12. The sample handoffs, attachments, delay and trust rules are fictional. Document approval and legal translations require specialist review.
+
+## Analytics developers
+
+The three developers on floor 6 are modelled in js/folk.js like everybody else. No photographs of them are used. The dialogue and specializations are illustrative.
+
+## Translations to check
+
+Claude translated the 65 cases from the English text. Uzbek in Cyrillic letters is made automatically from the Uzbek Latin text. The facts, numbers and links are the same in all languages. A lawyer should compare these terms with the official Uzbek and Russian texts on lex.uz before the game is shared:
+
+| English | Uzbek in the game | Russian in the game |
+|---|---|---|
+| Expert Council | Ekspertlar kengashi | Экспертный совет |
+| Contribution of residents | ajratma | отчисления |
+| Resident agreement, public offer | rezident kelishuvi, ommaviy oferta | соглашение резидента, публичная оферта |
+| Special personal data | maxsus shaxsiy ma’lumotlar | особые персональные данные |
+| Telecom users' data | telekom foydalanuvchilari ma’lumotlari | данные абонентов связи |
+| Written contract that moves the rights to a program | huquqni o‘tkazish shartnomasi | договор о передаче прав |
+| Employer owns code written at work | ish vazifasida yozilgan kod | служебный код |
+| Hiring order | ishga olish buyrug‘i | приказ о приёме |
+| Confirmed right to work | ishlash huquqi tasdig‘i | подтверждение права на работу |
+| Positive conclusion (customs) | ijobiy xulosa | положительное заключение |
+| Customs fees | bojxona yig‘imlari | таможенные сборы |
+| Recommendation for the IT-visa | tavsiyanoma | рекомендация |
+| Notice of no income | daromad yo‘qligi haqida xabar | уведомление о нулевом доходе |
+| Income group and rates of 1%, 2%, 3% | daromad guruhi, stavka | группа дохода, ставка |
+| Names of divisions | see `UI_ROWS` in js/language.js | see `UI_ROWS` in js/language.js |

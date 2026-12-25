@@ -10,7 +10,7 @@ const Folk=Q=>{
 
  // One letter per feature.
  // Hair: s short, c curls, | women: l long, w long and wavy, k long curls, b bob, u tied up, r headscarf.
- // Then: g glasses, t stubble, d beard, y grey hair, f fair hair, h fringe, o doppi.
+ // Then: g glasses (x sunglasses, a tinted), t stubble, d beard, y grey hair, f fair hair, h fringe, o doppi.
  const LOOKS=('u s l cg s b lg|s b lgh l st l bh|cg s s u l cg l|c l bg u st cg l|'+
   'u s b l s w s u|s l ct l l sgt l sy|wf sfgt k cd l uo s k|s u s w sy ug st l|s b sgd w s u|syd|sdg r').split(/[ |]/);
  // The last three are the player's own team: Saida, Otabek and Rano.
@@ -83,6 +83,8 @@ const Folk=Q=>{
  const clothMat=new Q.MeshPhongMaterial({vertexColors:true,shininess:6,specular:0x0c0c0c,side:Q.DoubleSide});
  const eyeMat=new Q.MeshPhongMaterial({vertexColors:true,shininess:90,specular:0x262626});
  const lensMat=new Q.MeshPhongMaterial({color:0xdfeaf0,transparent:true,opacity:.13,shininess:120,specular:0xffffff,depthWrite:false});
+ const darkLens=new Q.MeshPhongMaterial({color:0x14161a,transparent:true,opacity:.93,shininess:120,specular:0x888888});
+ const tintLens=new Q.MeshPhongMaterial({color:0x5a4a48,transparent:true,opacity:.45,shininess:120,specular:0xaaaaaa,depthWrite:false});
 
  // ---- HEAD. Chin at 0, crown at .228. Rows: [y, half width, front depth, back depth].
  const RAW=[[.021,0,0,0],[.009,.028,.034,.018],[.003,.040,.064,.028],[.012,.050,.078,.036],[.032,.0605,.0845,.052],[.058,.0685,.086,.069],[.088,.0745,.0865,.083],[.115,.0765,.086,.093],[.142,.0775,.0885,.098],[.168,.0755,.0855,.097],[.193,.067,.075,.086],[.211,.053,.057,.066],[.223,.031,.033,.037],[.2275,0,0,0]];
@@ -357,11 +359,11 @@ const Folk=Q=>{
   if(id>27)return id%5===3?'knit':'jacket';
   return female?['jacket','knit','shirt','knit'][id%4]:['hoodie','shirt','jacket','knit'][id%4]
  }
- function torso(id,female,kind){
-  const wear=outfit(id,female,kind);
-  return once(['torso',id%8,female,wear,kind==='employee'||kind==='desk',wear==='jacket'&&!female&&id%3===0].join(),()=>{
+ function torso(id,female,kind,style){
+  const wear=style.wear||outfit(id,female,kind);
+  return once(['torso',style.cloth,style.pin,id%8,female,wear,kind==='employee'||kind==='desk',wear==='jacket'&&!female&&!style.cloth&&id%3===0].join(),()=>{
    const S=Sculpt(),rows=smooth(TORSO[female?'f':'m']),Z=chest(rows);
-   const base=wear==='jacket'?(female?COATSF:COATS)[id%8]:wear==='shirt'?['#dfe6ec','#c9d6e3','#e9e3d8','#d5dcd0'][id%4]:KNITS[id%8];
+   const base=style.cloth||(wear==='jacket'?(female?COATSF:COATS)[id%8]:wear==='shirt'?['#dfe6ec','#c9d6e3','#e9e3d8','#d5dcd0'][id%4]:KNITS[id%8]);
    const c=rgb(base),lite=c.clone().lerp(rgb('#ffffff'),.035),deep=c.clone().multiplyScalar(.72);
    const knit=wear==='knit';
    S.loft((x,y,z)=>{const k=wear==='jacket'&&y>.417&&z>.028?rgb('#eceef0'):c.clone();if(knit)k.lerp(deep,.16*(.5+.5*Math.sin(Math.atan2(x,z)*60)));if(y<-.095&&(knit||wear==='hoodie'))k.lerp(deep,.4);return k},rows,44);
@@ -378,7 +380,9 @@ const Folk=Q=>{
     }
     S.patch(deep,[[-.0015,v-.03],[.0015,v-.03],[.004,-.122],[.001,-.122]],Z,.003,16);
     for(const y of [v-.058,v-.135])S.ball('#1a1c20',.013,y,Z(.013,y)+.004,.0062,.0062,.003);
-    if(!female&&id%3===0){
+    if(style.pin==='badge')S.ball('#d9a94e',.098,.335,Z(.098,.335)+.011,.0085,.0085,.004);
+    if(style.pin==='square')S.patch('#c9d3ec',[[.082,.262],[.112,.284],[.122,.250],[.088,.246]],Z,.006,6);
+    if(!female&&!style.cloth&&id%3===0){
      const tie=['#7a2434','#27466b','#3e6a3d','#57406b'][id%4];
      S.patch(tie,[[-.013,.424],[.013,.424],[.009,.398],[-.009,.398]],Z,.0135,6);
      S.patch(tie,[[-.009,.399],[.009,.399],[.017,v+.012],[-.017,v+.012]],Z,.0125,10);
@@ -410,10 +414,10 @@ const Folk=Q=>{
    return S.done()
   })
  }
- function sleeve(id,female,kind,part,tone,s){
-  const wear=outfit(id,female,kind);
-  return once(['arm',id%8,female,wear,kind==='case'||kind==='return',part,tone,s].join(),()=>{
-   const S=Sculpt(),base=wear==='jacket'?(female?COATSF:COATS)[id%8]:wear==='shirt'?['#dfe6ec','#c9d6e3','#e9e3d8','#d5dcd0'][id%4]:KNITS[id%8];
+ function sleeve(id,female,kind,part,tone,s,style){
+  const wear=style.wear||outfit(id,female,kind);
+  return once(['arm',style.cloth,id%8,female,wear,kind==='case'||kind==='return',part,tone,s].join(),()=>{
+   const S=Sculpt(),base=style.cloth||(wear==='jacket'?(female?COATSF:COATS)[id%8]:wear==='shirt'?['#dfe6ec','#c9d6e3','#e9e3d8','#d5dcd0'][id%4]:KNITS[id%8]);
    const k=female?.88:1,cuff=wear==='jacket'?'#f3f5f7':rgb(base).multiplyScalar(.74);
    if(part==='up'){
     S.loft(base,smooth([[-.300,.038*k,.042*k],[-.24,.042*k,.046*k],[-.15,.047*k,.051*k],[-.07,.050*k,.055*k],[-.01,.050*k,.057*k,0,-s*.003],[.022,.043*k,.051*k,0,-s*.009],[.043,.029*k,.036*k,0,-s*.017],[.053,.001,.001,0,-s*.024]].map(r=>[...r])).map((r,i,a)=>r),26);
@@ -457,25 +461,26 @@ const Folk=Q=>{
   const fit=LOOKS.filter(l=>WOMEN.includes(l[0])===female&&l[0]!=='r');
   return fit[(id*7+3)%fit.length]
  }
- function human(id,female,kind){
-  const look=lookFor(id,female),tone=look[0]==='k'?'#d6a079':SKINS[(id*3)%5],shade=HAIR[id%4];
+ // style is only for named characters: {look, cloth, wear, pin, hair}
+ function human(id,female,kind,style={}){
+  const look=style.look||lookFor(id,female),tone=look[0]==='k'?'#d6a079':SKINS[(id*3)%5],shade=style.hair||HAIR[id%4];
   const root=new Q.Group(),body=group(root),upper=group(body,0,.96,0);
   const size=(female?.965:1.03)+((id%7)-3)*.0065;root.scale.setScalar(size);
   put(body,legs(id,female,'hip'),clothMat);
-  put(upper,torso(id,female,kind),clothMat);
+  put(upper,torso(id,female,kind,style),clothMat);
   put(upper,once('neck'+female+tone,()=>Sculpt().loft(rgb(tone).lerp(rgb('#b0755a'),.12),[[.395,female?.058:.068,.058,-.006],[.43,female?.046:.055,female?.049:.056,-.008],[.47,female?.0425:.052,female?.046:.054,-.008],[.52,female?.043:.053,female?.047:.055,-.010]],28).done()),skinMat);
   const head=group(upper,0,.487,.004);head.scale.setScalar(female?1.09:1.1);
   put(head,once(['head',look,female,tone,shade].join(),()=>makeHead(look,female,tone,shade)),skinMat);
   put(head,eyeball(look.includes('f')?3:id%3),eyeMat);
   const lid=put(head,lids(female,tone,true),skinMat),low=put(head,lids(female,tone,false),skinMat);
   for(const o of [lid,low])o.position.set(0,EYE[1],EYE[2]);
-  if(look.slice(1).includes('g'))for(const s of [-1,1]){const l=put(head,once('lens',()=>new Q.CircleGeometry(.0205,24)),lensMat);l.position.set(s*.0325,.1045,.0935);l.scale.y=.86}
+  if(look.slice(1).includes('g'))for(const s of [-1,1]){const l=put(head,once('lens',()=>new Q.CircleGeometry(.0205,24)),look.includes('x')?darkLens:look.includes('a')?tintLens:lensMat);l.position.set(s*.0325,.1045,.0935);l.scale.y=.86}
   const brow=look.slice(1).includes('y')?'#6d6863':look.includes('f')?'#8a6240':shade,face=put(head,expression(female,'calm',brow,tone,false),lipMat);
   const arms=[],leg2=[];
   for(const s of [-1,1]){
    const a=group(upper,s*(female?.149:.171),.327,-.002);a.rotation.z=a.userData.z=s*(female?.085:.10);
-   put(a,sleeve(id,female,kind,'up',tone,s),clothMat);
-   const elbow=group(a,0,-.295,0);put(elbow,sleeve(id,female,kind,'low',tone,s),clothMat);
+   put(a,sleeve(id,female,kind,'up',tone,s,style),clothMat);
+   const elbow=group(a,0,-.295,0);put(elbow,sleeve(id,female,kind,'low',tone,s,style),clothMat);
    arms.push({a,elbow,s});
    const leg=group(body,s*(female?.080:.086),.914,0);put(leg,legs(id,female,'thigh'),clothMat);
    const knee=group(leg,0,-.424,0);put(knee,legs(id,female,'shin'),clothMat);
@@ -563,9 +568,13 @@ const Crew=(()=>{
  // A portrait picture, made once. Returns '' where WebGL is not available.
  function photo(f,room){
   if(broken)return '';
-  const w=who(f,room),key=w.id;
+  const w=who(f,room);return shot(w.id,w.female,'desk')
+ }
+ function shot(id,female,kind,style){
+  if(broken)return '';
+  const key=id+kind;
   if(shots[key]===undefined)try{
-   const {engine,scene,face}=stage(),o=people().human(w.id,w.female,'desk'),top=1.6*o.root.scale.x;
+   const {engine,scene,face}=stage(),o=people().human(id,female,kind,style),top=1.6*o.root.scale.x;
    o.feel('happy');o.root.rotation.y=-.22;scene.add(o.root);
    face.position.set(0,top+.03,1.5);face.lookAt(0,top-.01,0);
    engine.setViewport(0,0,SW,SW);engine.clear();engine.render(scene,face);engine.setViewport(0,0,SW,SH);scene.remove(o.root);
@@ -575,14 +584,14 @@ const Crew=(()=>{
   return shots[key]?`<img class="crew" alt="" src="${shots[key]}">`:''
  }
  // One person of the story on the map, drawn live so that the look and the feelings match the 3D walk.
- // Returns a picture to copy at once, or null: then the map uses the prepared figures of commute.png.
+ // Returns a picture to copy at once, or null: then the map uses the prepared figures of commute.webp.
  function figure({id,female,kind,yaw,walking,talk,mood,pose}){
   if(broken||frames>12&&cost/frames>22)return null;
   const t0=performance.now();
   try{
    const {engine,scene,map}=stage(),key=id+kind;
    if(!cast.has(key)){
-    if(cast.size>5){const old=cast.keys().next().value;cast.delete(old)}
+    if(cast.size>9){const old=cast.keys().next().value;cast.delete(old)}
     cast.set(key,{o:people().human(id,female,kind),t:t0,yaw})
    }
    const c=cast.get(key),o=c.o,dt=Math.min(.1,(t0-c.t)/1000);c.t=t0;
@@ -593,5 +602,5 @@ const Crew=(()=>{
    return engine.domElement
   }catch{broken=true;return null}
  }
- return {people,who,photo,figure}
+ return {people,who,photo,shot,figure}
 })();

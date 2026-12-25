@@ -4,6 +4,43 @@
 
 The tower overview combines five architectural renders with live navigation and animated characters. Select a letter to focus its answer, then choose the answer in Story. In Build, shaded suites are available to open. The fixed-office furniture and seated staff are part of the illustration. The movable people and furnishings added to flexible rooms use the walkthrough models. The exterior and interiors are reconstructions, with floor 6 as the reference for finishes throughout.
 
+## First Day at IT-Park
+
+Select Training, Ta’lim or Обучение. The language selector in the header changes the whole game: EN English, UZ Uzbek in Latin letters, ЎЗ Uzbek in Cyrillic letters, RU Russian. The Cyrillic text is made from the Latin text automatically, so correct Uzbek mistakes only in the Latin text. If one Cyrillic word is spelled wrong, add it to `CYR_WORDS` in `js/language.js`. The original clauses of the nizom keep the letters of the source. A lawyer should check the translated legal terms before the game is shared (list in `SOURCES.md`).
+
+The first day has two opening checks, a guided meeting with an optional 3D visit, two practice cases, a returning founder and two final checks. Only independent decisions count toward the first-attempt score. The guide links 37 duties to their source sections. Six of them have detailed examples, with three scenarios each. Revision prioritizes decisions that needed help.
+
+The daily case follows Tashkent time, stores results in this browser and shares only the date and score through the device share menu or clipboard.
+
+## Work day
+
+Select **Day** beside Story. Founders come in by lift from 09:00 and wait on floor 5. The bar over each head shows how much patience is left. Choose who goes first in the list, or click the person in the picture. Then the case is played as usual.
+
+The clock moves only when you do something, so there is always time to read. The first click on a waiting person in the picture shows what they think, the second one calls them. A founder who loses patience leaves, costs 2 reputation and comes back the next day. The day closes at 17:00. Day 1 has 4 founders, later days have up to 10. You can switch to Story and back; both keep their place.
+
+| What you do | Minutes | What makes it better |
+|---|---|---|
+| Ask a question | 5 | Meeting rooms: 1 less for each level |
+| Go to the right door | 15 | |
+| Go to a wrong door | 35 | Directors' offices: 2 less for each level, at least 15 |
+| The three steps | 50 if the division is not open, then 35, 24 and 15 at levels 1, 2 and 3 | Open and improve the division; a training lab takes 2 off everywhere |
+| A wrong quick check | 5 | |
+
+The Green lounge on floor 6 gives founders 20 more minutes of patience for each level, a kitchen 8. For each helped founder you get 100 credits, 1 more for each point of reputation (up to 300) and more with startup teams and resident offices. If you help everybody, you get 300 more. In the evening the tower also pays its income for three days.
+
+## How the tower grows
+
+1. **Help founders** in Day or Story and earn credits.
+2. **Read what founders said** in the evening. Each complaint has a button that takes you to the room that repairs it.
+3. **Open or improve that room** in Build. The card says what it changes on a work day.
+4. **Collect stars.** Every floor has three goals, one star each. The next floor needs credits and stars: floor 6 needs 1 star, floor 9 needs 3, floor 10 needs 6, floor 11 needs 9.
+
+A division at level 2 or 3 also pays 25% or 50% more for a solved case. Click any person in the tower to read a thought. It always tells something true, for example which room is missing.
+
+## Sound
+
+The speaker button on the picture turns the sound on and off. The game remembers it. The tones are made in `js/sound.js`, there are no sound files.
+
 ## Walk in 3D
 
 Select **Walk in 3D** above the tower. Your first visit starts in the lift lobby on floor 6. The lifts are on both sides. Open the Directory to see your position on the numbered plan and choose a destination. The walkthrough needs a WebGL-capable browser. Three.js and the skyline are bundled for local play.
@@ -47,8 +84,14 @@ Select **Office view** during story conversations to explore eight real sixth-fl
 | `js/overview.js`, `css/studio.css` | Tower artwork, walking frames, live room labels and controls | Update the overview |
 | `js/walk.js`, `css/walk.css` | First-person office, lifts, doors, signs and controls | Update 3D play |
 | `js/folk.js` | All 3D people: faces, hair, clothes, feelings, walking. Also the figures on the map and the staff portraits | You want people to look different |
-| `tools/make_figures.py` | Draws `assets/commute.png` again from the 3D people | After every change of looks in `js/folk.js` |
+| `tools/make_figures.py` | Draws `assets/commute.webp` again from the 3D people | After every change of looks in `js/folk.js` |
 | `js/campus.js`, `js/office.js`, `css/campus.css` | Campus, visitor history and office photos | Update the simulation or views |
+| `js/text-uz.js`, `js/text-ru.js` | Uzbek (Latin) and Russian text of all 65 cases | You correct a translation, or after every change in the English cases |
+| `js/language.js` | Texts of buttons, divisions, chapters and laws, and the rules that make Uzbek Cyrillic | You add a button or a division |
+| `js/text-campus.js` | Uzbek and Russian text of the campus and the 3D walk | You change text in `campus.js` or `walk.js` |
+| `js/day.js` | The work day: how many founders come, when, and their patience | You want the day easier or harder |
+| `js/grow.js` | What rooms do for a work day, complaints, stars and goals of the floors, thoughts | You want other goals, or stronger or weaker rooms |
+| `js/sound.js` | All tones | You want other sounds |
 | `js/3-questions.js` | Original 28 people, answers, steps, laws and quick checks | You want new or better questions |
 | `js/1-floors.js` | Rooms and division names on floors 5, 6, 9, 10, 11 | A division moves or changes its name |
 | `js/2-rules.js` | Money, reputation, building, saving, buttons | You want a different balance |
@@ -56,6 +99,8 @@ Select **Office view** during story conversations to explore eight real sixth-fl
 | `js/5-drawing.js`, `6-people.js`, `7-scene.js` | Furniture, lifts, stairs, walking people, the picture | You want a different look |
 | `css/style.css` | Colours, sizes, phone layout | You want a different design |
 | `tools/check.html` | Finds missing parts in the questions | After every change in the questions |
+| `tools/test_languages.py`, `tools/test_day.py` | Check that no English is left, and play whole work days | After a change of text or of the work day |
+| `tools/test_grow.py` | Plays many days, builds what founders ask for and prints when floors open | After a change of prices, goals, minutes or patience |
 | `SOURCES.md` | Where each fact comes from | You check or update a fact |
 | `CHANGES.md` | Who changed what | After every change |
 

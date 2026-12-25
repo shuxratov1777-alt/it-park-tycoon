@@ -108,7 +108,7 @@ function speaker() {
   if (s.ph === 'result') return me('happy', feel().t);
   const c = cur(),
     f = floorOf(c),
-    sp = (t) => ({ f: Crew.photo(f, c.to) || face(specOf(c.to), 'talk'), n: nameOf(f, c.to), b: Crew.who(f, c.to).name + ' · Floor ' + f, t });
+    sp = (t) => ({ f: Crew.photo(f, c.to) || face(specOf(c.to), 'talk'), n: nameOf(f, c.to), b: who(Crew.who(f, c.to).name) + ' · ' + tl('Floor {0}', f), t });
   if (s.ph === 'check') return sp(s.miss.length ? CHK[s.i][4] : CHK[s.i][0]);
   if (s.ph === 'plan') {
     const k = Math.min(2, s.step),
@@ -130,12 +130,12 @@ function sayCard() {
   const p = speaker();
   put(
     e,
-    `${p.f}<div class="bub"><small><b>${p.n}</b>${p.b}</small><p>${p.d ? `<em>Step ${p.k + 1} of 3</em>` : ''}${p.d ? p.t : wordsOf(p.t)}</p>${p.d ? `<span>${p.d}</span>` : ''}</div>`,
+    `${p.f}<div class="bub"><small><b>${p.n}</b>${p.b}</small><p>${p.d ? `<em>${tl('Step {0} of 3', p.k + 1)}</em>` : ''}${p.d ? p.t : wordsOf(p.t)}</p>${p.d ? `<span>${p.d}</span>` : ''}</div>`,
   );
 }
-const starRow = (n) => `<span class="stars" aria-label="${n} of 3 stars">${'★'.repeat(n)}<u>${'★'.repeat(3 - n)}</u></span>`;
+const starRow = (n) => `<span class="stars" aria-label="${tl('{0} of 3 stars', n)}">${'★'.repeat(n)}<u>${'★'.repeat(3 - n)}</u></span>`;
 const signed = (n, w) => (n ? `<span class="${n < 0 ? 'bad' : ''}">${n > 0 ? '+' : '−'}${Math.abs(n)} ${w}</span>` : '');
-const place = (c) => (roomOf(c) < 0 ? 'Your own advice, no division' : `${c.guest?'Guest meeting · ':''}${nameOf(floorOf(c), c.to)}, floor ${floorOf(c)}`);
+const place = (c) => (roomOf(c) < 0 ? tl('Your own advice, no division') : (c.guest ? tl('Guest meeting') + ' · ' : '') + tl('{0}, floor {1}', nameOf(floorOf(c), c.to), floorOf(c)));
 const IC = {
   ok: '<path d="M4 10.5l4 4 8-9"/>',
   back: '<path d="M5 9h8a3 3 0 010 6H9M8 5.5L4.5 9 8 12.5"/>',
@@ -151,32 +151,34 @@ function setTab(t) {
   $('story').hidden = t !== 'story';
   $('build').hidden = t !== 'build';
   document.body.classList.toggle('tale', t === 'story');
-  for (const k of ['story', 'build']) $('t' + k).setAttribute('aria-selected', k === t);
+  $('tstory').setAttribute('aria-selected', t === 'story' && !Day.on());
+  $('tday').setAttribute('aria-selected', t === 'story' && Day.on());
+  $('tbuild').setAttribute('aria-selected', t === 'build');
 }
 // the path of the case: every stop until the problem is solved
 function pathList() {
   const s = S.story,
     q = SIT[s.i],
-    rows = [['ok', q.short, 'The question']];
+    rows = [['ok', q.short, tl('The question')]];
   s.trail.forEach((k) => {
     const c = q.a[k];
-    rows.push(roomOf(c) < 0 ? ['x', c.t, 'Did not work'] : ['back', nameOf(floorOf(c), c.to), `Floor ${floorOf(c)}, sent us on`]);
+    rows.push(roomOf(c) < 0 ? ['x', c.t, tl('Did not work')] : ['back', nameOf(floorOf(c), c.to), tl('Floor {0}, sent us on', floorOf(c))]);
   });
   if (s.ph !== 'sent') {
     const c = cur();
-    if (roomOf(c) < 0) rows.push(['now', c.t, 'Trying your advice']);
+    if (roomOf(c) < 0) rows.push(['now', c.t, tl('Trying your advice')]);
     else
       rows.push([
         s.ph === 'result' ? 'ok' : 'now',
         nameOf(floorOf(c), c.to),
-        `Floor ${floorOf(c)}, ${s.ph === 'go' ? 'on the way' : s.ph === 'plan' ? `step ${Math.min(3, s.step + 1)} of 3` : s.ph === 'check' ? 'last check' : 'helped'}`,
+        tl({ go: 'Floor {0}, on the way', plan: 'Floor {0}, step {1} of 3', check: 'Floor {0}, last check' }[s.ph] || 'Floor {0}, helped', floorOf(c), Math.min(3, s.step + 1)),
       ]);
   } else if (!own())
-    rows.push(['nx', nameOf(floorOf(q.a[bestOf()]), q.a[bestOf()].to), `Floor ${floorOf(q.a[bestOf()])}, next stop`]);
+    rows.push(['nx', nameOf(floorOf(q.a[bestOf()]), q.a[bestOf()].to), tl('Floor {0}, next stop', floorOf(q.a[bestOf()]))]);
   rows.push([
     s.ph === 'result' ? 'ok' : 'todo',
-    'Solved',
-    s.ph === 'result' ? q.a[bestOf()].h : 'We stay together until this point',
+    tl('Solved'),
+    s.ph === 'result' ? q.a[bestOf()].h : tl('We stay together until this point'),
   ]);
   return `<ol class="path">${rows.map(([k, a, b]) => `<li class="${k}"><i>${/ok|x|back/.test(k) ? ic(k) : ''}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ol>`;
 }
@@ -191,13 +193,12 @@ function lawCards() {
     (l.length
       ? l
           .map(([k, pts, note]) => {
-            const lex = /lex\.uz/.test(LAW[k][2]),
-              w = /^(pd|sw|lab)$/.test(k) ? 'Article' : k === 'offer' ? 'Clause' : 'Point';
-            return `<section class="law"><header>${ic('doc')}<div><small>${LAW[k][0]}</small><h3>${LAW[k][1]}</h3></div></header><dl>${pts.map(([p, t]) => `<div><dt>${/^\d/.test(p) ? w + (/,/.test(p) ? 's ' : ' ') : ''}${p}</dt><dd>${t}</dd></div>`).join('')}</dl>${note ? `<p class="warn">${note}</p>` : ''}<a href="${LAW[k][2]}" target="_blank" rel="noopener">${lex ? 'Read the full text on lex.uz' : 'Open the source'}${ic('link')}</a></section>`;
+            const lex = /lex\.uz/.test(LAW[k][2]);
+            return `<section class="law"><header>${ic('doc')}<div><small>${LAW[k][0]}</small><h3>${LAW[k][1]}</h3></div></header><dl>${pts.map(([p, t]) => `<div><dt>${pointName(k, p)}</dt><dd>${t}</dd></div>`).join('')}</dl>${note ? `<p class="warn">${note}</p>` : ''}<a href="${LAW[k][2]}" target="_blank" rel="noopener">${tl(lex ? 'Read the full text on lex.uz' : 'Open the source')}${ic('link')}</a></section>`;
           })
           .join('')
       : '') +
-    `<section class="law duty"><header>${ic('team')}<div><small>IT-Park regulation (nizom)</small><h3>Why this division?</h3></div></header><p>${q.niz}</p></section>`
+    `<section class="law duty"><header>${ic('team')}<div><small>${tl('IT-Park regulation (nizom)')}</small><h3>${tl('Why this division?')}</h3></div></header><p>${q.niz}</p></section>`
   );
 }
 const ORD = [
@@ -210,14 +211,16 @@ const answers = (q) =>
   q.a
     .map((o, i) => {
       const no = S.story.trail.includes(i);
-      return `<button class="ans${no ? ' no' : ''}" data-ans="${i}" id="ans${i}"${no ? ' disabled' : ''}><i>${no ? ic('x') : 'ABC'[i]}</i><b>${o.t}</b><span>${no ? 'You tried this' : place(o)}</span></button>`;
+      return `<button class="ans${no ? ' no' : ''}" data-ans="${i}" id="ans${i}"${no ? ' disabled' : ''}><i>${no ? ic('x') : 'ABC'[i]}</i><b>${o.t}</b><span>${no ? tl('You tried this') : place(o)}</span></button>`;
     })
     .join('');
 function storyPanel() {
   const s = S.story,
     e = $('story');
   sayCard();
+  setTab(tab);
   const show = (h) => put(e, h);
+  if (Day.board()) return Day.panel();
   if (!live()) {
     const c = CH[s.ch],
       a = Array.from({ length: c.b - c.a }, (_, i) => s.stars[c.a + i] || 0),
@@ -225,14 +228,14 @@ function storyPanel() {
       m = a.length * 3,
       nx = s.ch + 1 < CH.length ? s.ch + 1 : -1,
       end = s.ph === 'end';
-    const list = `<div><h2>All chapters</h2>${CH.map((h, k) => {
+    const list = `<div><h2>${tl('All chapters')}</h2>${CH.map((h, k) => {
       const st = Array.from({ length: h.b - h.a }, (_, i) => s.stars[h.a + i] || 0).reduce((x, y) => x + y, 0);
-      return `<button class="chap" data-ch="${k}"><i>${s.done[k] ? ic('ok') : k + 1}</i><b>${h.n.split(': ')[1]}</b><span>${s.done[k] ? `${st} of ${3*(h.b-h.a)} stars, play again` : st ? `${st} of ${3*(h.b-h.a)} stars so far` : `${h.b-h.a} cases`}</span></button>`;
+      return `<button class="chap" data-ch="${k}"><i>${s.done[k] ? ic('ok') : k + 1}</i><b>${h.n.split(': ')[1]}</b><span>${s.done[k] ? tl('{0} of {1} stars, play again', st, 3 * (h.b - h.a)) : st ? tl('{0} of {1} stars so far', st, 3 * (h.b - h.a)) : tl('{0} cases', h.b - h.a)}</span></button>`;
     }).join('')}</div>`;
     show(
       end
-        ? `<div class="res win"><small>${c.n.split(': ')[1]}</small><h3>${c.n.split(':')[0]} complete</h3><div class="sum">${n}<u>/${m}</u> ★</div><p>${c.end}</p></div><ul class="score">${a.map((x, i) => `<li><span>${SIT[c.a + i].n}<small>${SIT[c.a + i].short}</small></span>${starRow(x)}</li>`).join('')}</ul>${list}<div class="act">${nx >= 0 ? `<button class="go" data-ch="${nx}">Start chapter ${nx + 1}: ${CH[nx].n.split(': ')[1]}</button><button class="txt" data-tab="build">Build the park first</button>` : `<button class="go" data-tab="build">Build the park</button>`}</div>`
-        : `${list}<div class="act"><button class="go" data-story="back">Back to ${SIT[s.i].n}</button></div>`,
+        ? `<div class="res win"><small>${c.n.split(': ')[1]}</small><h3>${tl('{0} complete', c.n.split(':')[0])}</h3><div class="sum">${n}<u>/${m}</u> ★</div><p>${c.end}</p></div><ul class="score">${a.map((x, i) => `<li><span>${SIT[c.a + i].n}<small>${SIT[c.a + i].short}</small></span>${starRow(x)}</li>`).join('')}</ul>${list}<div class="act">${nx >= 0 ? `<button class="go" data-ch="${nx}">${tl('Start chapter {0}: {1}', nx + 1, CH[nx].n.split(': ')[1])}</button><button class="txt" data-tab="build">${tl('Build the park first')}</button>` : `<button class="go" data-tab="build">${tl('Build the park')}</button>`}</div>`
+        : `${list}<div class="act"><button class="go" data-story="back">${tl('Back to {0}', SIT[s.i].n)}</button></div>`,
     );
     return;
   }
@@ -244,7 +247,7 @@ function storyPanel() {
     M = ch.b - ch.a,
     b = q.a[bestOf()],
     p = speaker();
-  const head = `<div class="top"><h2>${ch.n}</h2><button class="lnk" data-story="menu">Chapters · ${N}/${M}</button><div class="dots" aria-hidden="true">${SIT.slice(
+  const head = Day.on() ? Day.head() : `<div class="top"><h2>${ch.n}</h2><button class="lnk" data-story="menu">${tl('Chapters')} · ${N}/${M}</button><div class="dots" aria-hidden="true">${SIT.slice(
     ch.a,
     ch.b,
   )
@@ -254,41 +257,41 @@ function storyPanel() {
     ? ''
     : `<div class="who${s.ph === 'go' ? '' : ' dup'}">${p.f}<div><b>${p.n}</b><span>${p.b}</span></div><p class="say">“${p.t}”</p></div>`;
   let body = '';
-  const back = away ? `<button class="txt" data-floor="${home()}">${q.n} is on floor ${home()}. Go there</button>` : '';
+  const back = away ? `<button class="txt" data-floor="${home()}">${tl('{0} is on floor {1}. Go there', q.n, home())}</button>` : '';
   if (s.ph === 'ask')
     body =
       back +
-      `<div><h2>Interview ${q.n} · ${s.asked.length}/2</h2>${s.said != null ? `<p class="was">“${q.q}”</p>` : ''}<div class="clues">${CLUE[s.i].map(([a, b], k) => (s.asked.includes(k) ? `<p class="clue"><b>${a}</b> ${b}</p>` : `<button class="clue" data-clue="${k}">${a}</button>`)).join('')}</div></div><div><h2>Choose a next step</h2>${answers(q)}</div>` +
+      `<div><h2>${tl('Interview {0}', q.n)} · ${s.asked.length}/2</h2>${s.said != null ? `<p class="was">“${q.q}”</p>` : ''}<div class="clues">${CLUE[s.i].map(([a, b], k) => (s.asked.includes(k) ? `<p class="clue"><b>${a}</b> ${b}</p>` : `<button class="clue" data-clue="${k}">${a}</button>`)).join('')}</div></div><div><h2>${tl('Choose a next step')}</h2>${answers(q)}</div>` +
       (s.i === 0
-        ? '<p class="note">Fictional cases based on IT-Park materials. This is not legal advice.</p>'
+        ? `<p class="note">${tl('Fictional cases based on IT-Park materials. This is not legal advice.')}</p>`
         : '');
   else if (s.ph === 'go')
-    body = pathList() + `<div class="act"><button class="txt" data-story="skip">Skip the walk</button></div>`;
+    body = pathList() + `<div class="act"><button class="txt" data-story="skip">${tl('Skip the walk')}</button></div>`;
   else if (s.ph === 'sent')
     body = own()
       ? back +
-        `<div class="res bad"><h3>${c.h}</h3><p>${c.r}</p><div class="fx">${signed(c.cr, 'credits')}${signed(c.rep, 'reputation')}</div></div><div><h2>${s.trail.length > 1 ? 'One answer is left' : 'Let us try another way'}</h2>${answers(q)}</div>`
+        `<div class="res bad"><h3>${c.h}</h3><p>${c.r}</p><div class="fx">${signed(c.cr, tl('credits'))}${signed(c.rep, tl('reputation'))}</div></div><div><h2>${tl(s.trail.length > 1 ? 'One answer is left' : 'Let us try another way')}</h2>${answers(q)}</div>`
       : back +
-        `<div class="next"><b class="flr">${floorOf(b)}<small>floor</small></b><div><small>Next stop</small><h3>${nameOf(floorOf(b), b.to)}</h3><p>${b.t}</p></div></div><div class="res mid"><h3>${c.h}</h3><p>${c.r}</p></div>` +
+        `<div class="next"><b class="flr">${floorOf(b)}<small>${tl('floor')}</small></b><div><small>${tl('Next stop')}</small><h3>${nameOf(floorOf(b), b.to)}</h3><p>${b.t}</p></div></div><div class="res mid"><h3>${c.h}</h3><p>${c.r}</p></div>` +
         pathList() +
-        `<div class="act"><button class="go" data-story="refer">Go there with ${q.n}${ic('go')}</button></div>`;
+        `<div class="act"><button class="go" data-story="refer">${tl('Go there with {0}', q.n)}${ic('go')}</button></div>`;
   else if (s.ph === 'plan')
     body =
-      `<div><h2>${nameOf(floorOf(c), c.to)} explains what to do</h2>${stepList(q, s.step)}</div>` +
+      `<div><h2>${tl('{0} explains what to do', nameOf(floorOf(c), c.to))}</h2>${stepList(q, s.step)}</div>` +
       pathList() +
-      `<div class="act"><button class="txt" data-story="skip">I understand, go on</button></div>`;
+      `<div class="act"><button class="txt" data-story="skip">${tl('I understand, go on')}</button></div>`;
   else if (s.ph === 'check') {
     const K = CHK[s.i];
-    body = `<div class="quiz"><small>Quick check before ${q.n} goes</small><h3>${K[0]}</h3>${ORD[s.i % 4]
+    body = `<div class="quiz"><small>${tl('Quick check before {0} goes', q.n)}</small><h3>${K[0]}</h3>${ORD[s.i % 4]
       .map((o, k) => {
         const no = s.miss.includes(o);
         return `<button class="ans${no ? ' no' : ''}" data-chk="${o}"${no ? ' disabled' : ''}><i>${no ? ic('x') : k + 1}</i><b>${K[o]}</b></button>`;
       })
       .join(
         '',
-      )}${s.miss.length ? `<p class="hint" role="status"><b>Not quite.</b> ${K[4]}</p>` : ''}</div><div><h2>The three steps</h2>${stepList(q, 3)}</div>`;
+      )}${s.miss.length ? `<p class="hint" role="status"><b>${tl('Not quite.')}</b> ${K[4]}</p>` : ''}</div><div><h2>${tl('The three steps')}</h2>${stepList(q, 3)}</div>`;
   } else
-    body = `<div class="res good" role="status">${starRow(s.now || s.stars[s.i])}<h3>${c.h}</h3><p>${c.r}</p><div class="fx">${signed(s.got[0], 'credits')}${signed(s.got[1], 'reputation')}${s.got[2] ? '<span>Quick check +' + s.got[2] + '</span>' : ''}${s.opened ? `<span>${s.opened} opened</span>` : ''}</div>${s.trail.length ? `<p class="tip">Fastest way next time: <b>${b.t}</b></p>` : ''}</div><div><h2>What we did</h2>${stepList(q, 3)}</div><div><h2>What the rules say</h2>${lawCards()}</div><div class="act nextActions">${Park.link(s.i)}<button class="go" data-story="next">${s.i < ch.b - 1 ? 'Next person' : 'Finish the chapter'}${ic('go')}</button></div>`;
+    body = `<div class="res good" role="status">${starRow(s.now || s.stars[s.i])}<h3>${c.h}</h3><p>${c.r}</p><div class="fx">${signed(s.got[0], tl('credits'))}${signed(s.got[1], tl('reputation'))}${s.got[2] ? `<span>${tl('Quick check')} +${s.got[2]}</span>` : ''}${s.lv > 1 ? `<span>${tl('Level {0} division: +{1}%', s.lv, 25 * (s.lv - 1))}</span>` : ''}${Day.on() && s.min ? `<span>${tl('Steps: {0} min', s.min)}</span>` : ''}${s.opened ? `<span>${tl('{0} opened', nameOf(SF, roomOf(c)))}</span>` : ''}</div>${s.trail.length ? `<p class="tip">${tl('Fastest way next time:')} <b>${b.t}</b></p>` : ''}</div><div><h2>${tl('What we did')}</h2>${stepList(q, 3)}</div><div><h2>${tl('What the rules say')}</h2>${lawCards()}</div><div class="act nextActions">${Park.link(s.i)}<button class="go" data-story="next">${tl(Day.on() ? 'Back to the lobby' : s.i < ch.b - 1 ? 'Next person' : 'Finish the chapter')}${ic('go')}</button></div>`;
   show(head + who + body);
 }
 const toTop = () => {
@@ -338,6 +341,8 @@ function arrived() {
     c = cur();
   if (s.ph !== 'go') return;
   if (roomOf(c) >= 0) s.at = floorOf(c);
+  Day.pass(c.st === 3 ? 'right' : 'wrong');
+  Sound.play(c.st === 3 ? 'right' : 'wrong');
   if (c.st === 3) {
     set('plan');
     s.step = 0;
@@ -367,11 +372,13 @@ function check(o) {
   if (s.ph !== 'check' || s.miss.includes(o)) return;
   if (o !== 1) {
     s.miss.push(o);
+    Day.pass('miss');
+    Sound.play('wrong');
     after();
     return;
   }
   cam.fl = still.matches ? 0 : 1;
-  cam.txt = 'Some time later';
+  cam.txt = tl('Some time later');
   cam.sub = '';
   finish();
 }
@@ -380,6 +387,7 @@ function ask(k) {
   if (s.ph !== 'ask' || s.asked.includes(k)) return;
   s.asked.push(k);
   s.said = k;
+  Day.pass('ask');
   after();
 }
 function goChapter(k) {
@@ -428,11 +436,15 @@ function finish() {
     f = floorOf(c),
     m = s.trail.length ? 0.5 : 1;
   if (s.ph !== 'check') return;
-  s.got = [Math.round(c.cr * m), Math.ceil(c.rep * m), s.miss.length ? 0 : 30];
+  s.lv = Grow.level(f, k); // a stronger division pays more
+  s.got = [Math.round(c.cr * m * (1 + 0.25 * Math.max(0, s.lv - 1))), Math.ceil(c.rep * m), s.miss.length ? 0 : 30];
   S.cash += s.got[0] + s.got[2];
   S.rep += s.got[1];
   s.now = Math.min(3, ...s.trail.map((i) => SIT[s.i].a[i].st));
   s.stars[s.i] = Math.max(s.stars[s.i] || 0, s.now);
+  s.min = Day.pass('done');
+  Day.solved(!s.trail.length);
+  Sound.play('solved');
   Park.record(s.i);
   Park.badge();
   set('result');
@@ -443,7 +455,7 @@ function finish() {
     offers();
     s.opened = nameOf(SF, k);
   }
-  cam.rep = '+' + s.got[1] + ' reputation';
+  cam.rep = '+' + s.got[1] + ' ' + tl('reputation');
   if (S.floor !== home()) goFloor(home());
   else after();
   toTop();
@@ -451,6 +463,7 @@ function finish() {
 function nextStory() {
   const s = S.story;
   if (s.ph !== 'result') return;
+  if (Day.on()) return Day.lobby();
   const end = CH.find((c) => c.b === s.i + 1);
   release();
   Object.assign(s, { pick: null, at: SF, opened: '', trail: [], asked: [], said: null, miss: [], step: 0 });
@@ -606,7 +619,7 @@ function changeFloor(f) {
   S.story.at = f;
   S.floor = f;
   cam.fl = 1;
-  cam.txt = 'Floor ' + f;
+  cam.txt = tl('Floor {0}', f);
   cam.sub = nameOf(f, cur().to);
   size();
   makeWalkers();
@@ -672,9 +685,10 @@ function storyTick(dt, rt) {
   w.n = w.dest;
   if (!w.work && !w.door) {
     cam.fl = 1;
-    cam.txt = 'Some time later';
+    cam.txt = tl('Some time later');
     cam.sub = '';
   }
+  if (!w.work && w.door) Sound.play('door');
   if ((w.work = (w.work || 0) + dt) > (w.door ? 2.6 : 0.9)) arrived();
 }
 // ---- CAMERA. Follows the person from the answer to the result; k is how far it has moved in, x y z where it looks.
@@ -684,11 +698,17 @@ function camera(dt) {
   const bT = T,
     bx = ox,
     by = oy,
-    w = actor,
-    on = scene();
+    lobby = Day.look(),
+    w = lobby ? null : actor,
+    on = lobby ? true : scene();
   cam.e += dt;
   cam.fl = Math.max(0, cam.fl - dt / 0.95);
   cam.k = Math.max(0, Math.min(1, cam.k + (on ? dt / 0.9 : -dt / 0.7)));
+  if (lobby) {
+    const a = cam.k < 0.02 ? 1 : 1 - Math.exp(-dt * 5);
+    for (const k of 'xyz') cam[k] += (lobby[k] - cam[k]) * a;
+    cam.wide = 1;
+  } else if (on) cam.wide = 0;
   if (on && w) {
     const l = w.lift,
       z = l ? Math.max(-0.7, Math.min(0.7, (l.lv - S.floor) * 1.6)) : 0,
@@ -703,10 +723,10 @@ function camera(dt) {
     pad = $('tower').offsetWidth + 10,
     near = w && (w.work || w.out) ? 1 : 0;
   cam.n = (cam.n || 0) + (near - (cam.n || 0)) * (1 - Math.exp(-dt * 3));
-  const Z = Math.max(bT * 1.2, Math.min(92, H * .19) * (1 + cam.n * .14));
+  const Z = cam.wide ? Math.max(bT, Math.min(74, (W - pad) * .098)) : Math.max(bT * 1.2, Math.min(92, H * .19) * (1 + cam.n * .14));
   const p0 = P(cam.x, cam.y, cam.z + 0.45),
     tx = pad + (W - pad) / 2 - (w && w.door?.back && wide ? cam.n * W * 0.1 : 0),
-    ty = S.story.ph !== 'go' && wide ? H * 0.42 : H * (wide ? 0.5 : 0.62);
+    ty = cam.wide ? H * 0.5 : S.story.ph !== 'go' && wide ? H * 0.42 : H * (wide ? 0.5 : 0.62);
   T = bT + (Z - bT) * e;
   const sx = p0[0] + (tx - p0[0]) * e,
     sy = p0[1] + (ty - p0[1]) * e;
@@ -1222,7 +1242,7 @@ function storyDraw(F, fs) {
   if (!w || w.mode === 'ride' || w.mode === 'leave' || Overview.hidden(w)) return;
   if (/sent|result/.test(s.ph)) {
     if (w.out && !w.mv && !(s.ph === 'sent' && s.line)) moodFx(w);
-    if (w.out && !w.mv && s.ph === 'result' && cam.e > 2.4) Overview.label(P(w.x, w.y, -0.42), 'Case closed', true);
+    if (w.out && !w.mv && s.ph === 'result' && cam.e > 2.4) Overview.label(P(w.x, w.y, -0.42), tl('Case closed'), true);
     return;
   }
   if (/plan|check/.test(s.ph)) {
@@ -1234,13 +1254,13 @@ function storyDraw(F, fs) {
     if (w.work < 1.3) bubble(P(w.x, w.y, 1.02), q.short, z, w.door.back ? 0.32 : 0);
     else {
       const d = w.door.desk;
-      bubble(P(d[0], d[1], 1.02), cur().st === 3 ? 'Yes, we can help you' : 'This is not ours, but I know who can help', z);
+      bubble(P(d[0], d[1], 1.02), tl(cur().st === 3 ? 'Yes, we can help you' : 'This is not ours, but I know who can help'), z);
     }
     return;
   }
   if (s.ph === 'go' && w.work) return;
   if (s.ph === 'go' && w.door && Math.hypot(w.x - w.door.o[0], w.y - w.door.o[1]) < 1.6) return;
-  const name=s.ph==='go'&&w.going>1?'To floor '+floorOf(cur()):q.n;
+  const name=s.ph==='go'&&w.going>1?tl('To floor {0}',floorOf(cur())):q.n;
   const point=P(w.x,w.y,.97);
   Overview.label([point[0],point[1]-12],name);
 }

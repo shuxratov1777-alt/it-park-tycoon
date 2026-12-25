@@ -68,7 +68,7 @@ const upCost = (r) => Math.round((TYPES[r.t].c * 1.7 ** r.l) / 10) * 10;
 const isOpen = (f) => S.open.includes(f),
   nameOf = (f, i) => FLOORS[f].names?.[i];
 const plan = (f) => Object.fromEntries(FLOORS[f].fix.map((t, i) => [i, { t, l: 1 }]).filter((e) => e[1].t));
-const shown = (f) => (tab === 'story' && live() ? { ...plan(f), ...rooms(f) } : isOpen(f) ? rooms(f) : plan(f)); // in the story every division is at work
+const shown = (f) => (tab === 'story' && (live() || Day.board()) ? { ...plan(f), ...rooms(f) } : isOpen(f) ? rooms(f) : plan(f)); // in the story every division is at work
 const nextFloor = () => ORDER.find((f) => !S.open.includes(f));
 function offers() {
   const p = Math.max(1, power()),
@@ -102,7 +102,7 @@ function build(t) {
   if (S.cash < c || S.rep < (TYPES[t].need || 0)) return;
   S.cash -= c;
   rooms(S.floor)[sel] = { t, l: 1 };
-  toast((nameOf(S.floor, sel) || TYPES[t].n) + ' is open');
+  toast(tl('{0} is open', nameOf(S.floor, sel) || TYPES[t].n));
   if (/dev|biz|lab|office/.test(t)) offers();
   after();
 }
@@ -113,7 +113,7 @@ function upgrade() {
   S.cash -= c;
   r.l++;
   if (/dev|biz|lab|office/.test(r.t)) offers();
-  toast((nameOf(S.floor, sel) || TYPES[r.t].n) + ' is now level ' + r.l);
+  toast(tl('{0} is now level {1}', nameOf(S.floor, sel) || TYPES[r.t].n, r.l));
   after();
 }
 function clearRoom() {
@@ -125,10 +125,10 @@ function clearRoom() {
 function unlock() {
   const f = nextFloor(),
     q = FLOORS[f];
-  if (!f || S.cash < q.cost || S.rep < q.rep) return;
+  if (!f || !Grow.canOpen(f)) return;
   S.cash -= q.cost;
   S.open.push(f);
-  toast('Floor ' + f + ' is yours');
+  toast(tl('Floor {0} is yours', f));
   goFloor(f);
 }
 function goFloor(f) {
@@ -144,8 +144,9 @@ function goFloor(f) {
 function after() {
   if (!S.won && ORDER.every((f) => S.open.includes(f) && FLOORS[f].rooms.every((_, i) => rooms(f)[i]))) {
     S.won = true;
-    toast('Every room is running. You built the whole park!');
+    toast(tl('Every room is running. You built the whole park!'));
   }
+  Grow.check();
   panel();
   hud();
   save();
@@ -164,8 +165,9 @@ function newDay() {
     if (S.job.done >= S.job.work) {
       S.cash += S.job.pay;
       S.rep += S.job.rep;
-      toast(S.job.n + ' done: +' + fmt(S.job.pay) + ' credits');
+      toast(tl('{0} done: +{1} credits', inWords(S.job.n), fmt(S.job.pay)));
       S.job = null;
+      S.jobs = (S.jobs || 0) + 1;
       offers();
       jobPanel();
     }
@@ -187,9 +189,7 @@ function hud() {
   const f = nextFloor();
   if (f && $('gc')) {
     $('gn').textContent = fmt(Math.min(S.cash, FLOORS[f].cost));
-    $('gm').textContent = fmt(Math.min(S.rep, FLOORS[f].rep));
     $('gc').style.width = Math.min(100, (S.cash / FLOORS[f].cost) * 100) + '%';
-    $('gr').style.width = Math.min(100, (S.rep / FLOORS[f].rep) * 100) + '%';
   }
   document.querySelectorAll('#speed button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.s === S.speed));
 }
@@ -200,6 +200,7 @@ function panel() {
     r = rooms(S.floor)[sel],
     t = r && TYPES[r.t];
   const op = isOpen(S.floor),
+    want = Grow.asked(S.floor, sel),
     got = F.rooms.filter((_, i) => rooms(S.floor)[i]).length,
     wasOpen = $('list').querySelector('details')?.open ?? true;
   put(
@@ -209,30 +210,29 @@ function panel() {
   $('room').innerHTML =
     '<div class="card">' +
     (!op
-      ? `<small>Preview</small><h2>Floor ${S.floor} is locked</h2><p>It needs ${fmt(F.cost)} credits and ${F.rep} reputation.</p><button class="txt" data-floor="${S.open[S.open.length - 1]}">Go to floor ${S.open[S.open.length - 1]} and build</button>`
+      ? `<small>Preview</small><h2>Floor ${S.floor} is locked</h2><p>${tl('It needs {0} credits and {1} stars.', fmt(F.cost), F.stars)}</p><button class="txt" data-floor="${S.open[S.open.length - 1]}">Go to floor ${S.open[S.open.length - 1]} and build</button>`
       : r
-        ? `<small>Floor ${S.floor}, level ${r.l} of 3 <span class="lv" aria-hidden="true">${'●'.repeat(r.l)}${'○'.repeat(3 - r.l)}</span></small><h2>${nameOf(S.floor, sel) || t.n}</h2><p>${t.d}${r.l > 1 ? ', times ' + r.l : ''}.</p>${r.l < 3 ? `<button class="go" data-act="up" data-cost="${upCost(r)}">Upgrade for ${fmt(upCost(r))} credits</button>` : ''}<button class="txt" data-act="clear" style="margin-top:8px">Close it, get ${t.c / 2} back</button>`
+        ? `<small>Floor ${S.floor}, level ${r.l} of 3 <span class="lv" aria-hidden="true">${'●'.repeat(r.l)}${'○'.repeat(3 - r.l)}</span></small><h2>${nameOf(S.floor, sel) || t.n}</h2><p>${t.d}${r.l > 1 ? ', times ' + r.l : ''}.</p>${Grow.card(S.floor, sel, r.t, r.l)}${r.l < 3 ? `<button class="go" data-act="up" data-cost="${upCost(r)}">Upgrade for ${fmt(upCost(r))} credits</button>` : ''}<button class="txt" data-act="clear" style="margin-top:8px">Close it, get ${t.c / 2} back</button>`
         : `<small>Floor ${S.floor}, empty room</small><h2>${nameOf(S.floor, sel) || 'Free room'}</h2>` +
           (F.fix?.[sel]
             ? ((o) =>
-                `<p>${o.d}.</p><button class="go" data-build="${F.fix[sel]}" data-cost="${o.c}" data-rep="${o.need || 0}">Open for ${o.c} credits</button>`)(
+                `<p>${o.d}.</p>${Grow.card(S.floor, sel, F.fix[sel], 1)}<button class="go" data-build="${F.fix[sel]}" data-cost="${o.c}" data-rep="${o.need || 0}">Open for ${o.c} credits</button>`)(
                 TYPES[F.fix[sel]],
               )
             : '<p>What will you open here?</p>' +
               Object.entries(TYPES)
                 .filter(([k, o]) => !o.only)
+                .sort(([a], [b]) => (b === want) - (a === want))
                 .map(
                   ([k, o]) =>
-                    `<button class="opt" data-build="${k}" data-cost="${o.c}" data-rep="${o.need || 0}"><b>${o.n}</b><span>${o.d}</span><em>${o.c}</em></button>`,
+                    `<button class="opt${k === want ? ' want' : ''}" data-build="${k}" data-cost="${o.c}" data-rep="${o.need || 0}"><b>${o.n}${k === want ? `<mark>${tl('Founders ask for this')}</mark>` : ''}</b><span>${o.d}${Grow.about(S.floor, sel, k, 1).map((x) => `<br>${x}`).join('')}</span><em>${o.c}</em></button>`,
                 )
                 .join(''))) +
     '</div>';
   jobPanel();
-  const f = nextFloor(),
-    q = FLOORS[f];
-  $('goal').innerHTML = f
-    ? `<h2>Next: floor ${f}</h2><div class="need"><span>Credits</span><b><span id="gn"></span> / ${fmt(q.cost)}</b></div><div class="bar"><div id="gc"></div></div><div class="need"><span>Reputation</span><b><span id="gm"></span> / ${q.rep}</b></div><div class="bar"><div id="gr"></div></div><button class="go" data-act="unlock" data-cost="${q.cost}" data-rep="${q.rep}">Open floor ${f}</button>`
-    : `<h2>${S.won ? 'The whole park is running' : 'All floors are open'}</h2><p>${S.won ? 'You filled every room.' : 'Fill every room to finish.'}</p>`;
+  put($('goal'), Grow.goalPanel(S.floor));
+  const running = S.shift && !S.shift.over;
+  put($('asks'), (running ? '' : Grow.wishList()) + `<button class="go" data-day="open">${tl(running ? 'Back to work day {0}' : 'Start work day {0}', running ? S.shift.n : (S.days?.n || 0) + 1)}</button>`);
 }
 function jobPanel() {
   const p = power();
@@ -254,7 +254,7 @@ function tower() {
   let h = '';
   for (let f = 20; f > 0; f--)
     h += FLOORS[f]
-      ? `<button data-floor="${f}" class="${S.open.includes(f) ? '' : 'lock'}" aria-pressed="${f === S.floor}" aria-label="Floor ${f}${S.open.includes(f) ? '' : ', locked'}">${f}${S.open.includes(f) || (tab === 'story' && live()) ? '' : '<small>locked</small>'}${tab === 'story' && choosing() ? SIT[S.story.i].a.map((c, i) => (!S.story.trail.includes(i) && roomOf(c) >= 0 && floorOf(c) === f && f !== SF ? `<em>${'ABC'[i]}</em>` : '')).join('') : ''}</button>`
+      ? `<button data-floor="${f}" class="${S.open.includes(f) ? '' : 'lock'}" aria-pressed="${f === S.floor}" aria-label="Floor ${f}${S.open.includes(f) ? '' : ', locked'}">${f}${S.open.includes(f) || (tab === 'story' && (live() || Day.on())) ? '' : '<small>locked</small>'}${S.open.includes(f) ? `<span class="fst" aria-hidden="true">${[0, 1, 2].map((k) => `<b${k < Grow.stars(f) ? ' class="y"' : ''}></b>`).join('')}</span>` : ''}${tab === 'story' && choosing() ? SIT[S.story.i].a.map((c, i) => (!S.story.trail.includes(i) && roomOf(c) >= 0 && floorOf(c) === f && f !== SF ? `<em>${'ABC'[i]}</em>` : '')).join('') : ''}</button>`
       : '<i></i>';
   $('tower').innerHTML = h;
 }
@@ -303,6 +303,7 @@ document.addEventListener('click', (e) => {
     after();
     toTop();
   } else if (d.tab) {
+    if (d.tab === 'story') Day.pause();
     setTab(d.tab);
     if (d.tab === 'story' && live() && S.floor !== home()) goFloor(home());
     after();
@@ -314,15 +315,19 @@ document.addEventListener('click', (e) => {
       S.v8 = 1;
       S.story = freshStory();
       actor = null;
+      delete S.shift;
+      delete S.days;
+      delete S.goals;
+      delete S.jobs;
       setTab('story');
       sel = 1;
       delete b.dataset.sure;
-      b.textContent = 'Start again';
+      b.textContent = tl('Start again');
       makeWalkers();
       after();
     } else {
       b.dataset.sure = 1;
-      b.textContent = 'Tap again to erase progress';
+      b.textContent = tl('Tap again to erase progress');
     }
   }
 });

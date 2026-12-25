@@ -115,6 +115,7 @@ function makeWalkers() {
     const w = make(n);
     send(w, i ? 10 : 15);
   });
+  Day.place();
 }
 function toward(w, x, y, dt, v = 1.1) {
   const dx = x - w.x,
@@ -173,8 +174,11 @@ function walk(dt) {
           w.mode = 'tale';
           w.pts = [ND[8], ND[7]];
           w.n = 7;
-        } else send(w, pick(DESKS));
+        } else if (w.q != null) Day.inLobby(w);
+        else send(w, pick(DESKS));
       }
+    } else if (w.mode === 'queue') {
+      Day.step(w, dt);
     } else if (w.mode === 'tale') {
       if (w.pts.length) {
         if (toward(w, w.pts[0][0], w.pts[0][1], dt, w.story ? 2 : 1.7)) w.pts.shift();
@@ -249,6 +253,7 @@ function walk(dt) {
         if (l.tg === F) {
           l.st = 'open';
           l.t = 0;
+          if (inside.some((w) => w.story || w.q != null)) Sound.play('bell');
           inside.forEach((w) => (w.mode = 'leave'));
         } else {
           l.st = 'idle';

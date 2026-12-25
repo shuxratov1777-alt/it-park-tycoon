@@ -1,13 +1,13 @@
 // Floor art uses the plan projection at T=64, with origin (720,136).
 // Only the static interior is baked. People and hit targets follow live coordinates.
 const Overview=(()=>{
- const images={},pins=[],sheet=new Image();
- sheet.src='assets/commute.png';
+ const images={},pins=[],people=[],sheet=new Image();
+ sheet.src='assets/commute.webp';
  const kit=new Image(),roomTags=[];
- kit.src='assets/kit.png';
+ kit.src='assets/kit.webp';
  for(const f of Object.keys(PLAN)){
   const img=images[f]=new Image();
-  img.src='assets/floor-'+f+'.png';
+  img.src='assets/floor-'+f+'.webp';
  }
  let lastArt,plate;
  function backdropFor(img){
@@ -52,6 +52,7 @@ const Overview=(()=>{
   const variant=main?(lookOf(SIT[S.story.i].h).long?0:1):w.guide?w.k:2+w.k%6;
   const frame=(w.mv||w.f)?Math.floor((w.ph||0)*12/(2*Math.PI))%12:12;
   const h=T*1.41;
+  people.push({w,x,y,h});
   g.save();g.globalAlpha=w.al??1;
   // A service core screens the lower part of a passing figure.
   // Vertices use the same crop as the architectural plates.
@@ -67,12 +68,24 @@ const Overview=(()=>{
    g.beginPath();g.ellipse(x,y,T*.27,T*.125,0,0,Math.PI*2);
    g.fillStyle='#bade7750';g.fill();g.strokeStyle='#efffd2';g.lineWidth=1.4;g.stroke()
   }
-  const live=main||w.guide?Crew.figure(pose(w,Math.atan2(sx,sy))):null;
+  const live=main||w.guide?Crew.figure(pose(w,Math.atan2(sx,sy))):w.q!=null?waiter(w,Math.atan2(sx,sy)):null;
   if(live){
    g.beginPath();g.ellipse(x,y,T*.2,T*.09,0,0,Math.PI*2);g.fillStyle='#0b151a66';g.fill();
    g.drawImage(live,x-h*.3,y-h*.807,h*.6,h)
   }else g.drawImage(sheet,frame*96,(variant*8+angle)*160,96,160,x-h*.3,y-h*.807,h*.6,h);
   g.restore()
+ }
+ // People who wait in the lobby are drawn a few times a second and kept, so a full lobby stays light.
+ function waiter(w,yaw){
+  const now=performance.now();
+  if(!w.snap||now-w.snapAt>(w.mv?40:150)){
+   const m=Day.feeling(w),live=Crew.figure({id:SIT[w.q].h,female:lookOf(SIT[w.q].h).long,kind:'case',yaw,walking:!!w.mv,talk:false,mood:m,pose:m==='cross'?'cross':''});
+   if(!live)return null;
+   w.snap??=document.createElement('canvas');w.snapAt=now;
+   if(w.snap.width!==live.width||w.snap.height!==live.height){w.snap.width=live.width;w.snap.height=live.height}
+   const c=w.snap.getContext('2d');c.clearRect(0,0,live.width,live.height);c.drawImage(live,0,0)
+  }
+  return w.snap
  }
  // What the founder or the colleague is doing right now.
  function pose(w,yaw){
@@ -134,7 +147,7 @@ const Overview=(()=>{
  }
  function render(){
   const img=images[S.floor],F=FLOORS[S.floor],B=shown(S.floor),scale=T/64;
-  roomTags.length=pins.length=0;
+  roomTags.length=pins.length=people.length=0;
   if(!img?.naturalWidth)return false;
   g.setTransform(DPR,0,0,DPR,0,0);
   g.fillStyle='#17272a';g.fillRect(0,0,W,H);
@@ -143,7 +156,7 @@ const Overview=(()=>{
   shade.addColorStop(0,'#0b1d27a0');shade.addColorStop(1,'#0b1d2700');
   g.fillStyle=shade;g.fillRect(0,0,W,H);
   if(night()){g.fillStyle='#0b245f46';g.fillRect(0,0,W,H)}
-  const tale=inTale(),build=!tale&&!(tab==='story'&&live());
+  const tale=inTale(),build=!tale&&!(tab==='story'&&(live()||Day.board()));
   const picked=tale&&choosing()&&hit>=0?SIT[S.story.i].a[hit]:null;
   const focus=tale&&cam.k>.25?-1:picked&&floorOf(picked)===S.floor?roomOf(picked):tale?target():build?sel:-1;
   for(const [i,q] of F.rooms.entries()){
@@ -164,21 +177,24 @@ const Overview=(()=>{
   for(const w of folks.sort((a,b)=>a.x+a.y-b.x-b.y))person(w);
   if(build)F.rooms.forEach(([x,y,w,d],i)=>{
    const r=B[i],on=i===sel,p=P(x+w/2,y+d/2,.34);
-   const name=F.short?.[i]||nameOf(S.floor,i)||(r?TYPES[r.t].n:'Available');
+   const name=F.short?.[i]||nameOf(S.floor,i)||(r?TYPES[r.t].n:tl('Available'));
    label(p,!on&&T<50?(r?String(i+1):'+'):(r?name+' · '+r.l:isOpen(S.floor)?'+ '+name:name),on,i)
   });
   for(const f of floats){
    const [x,y,w,d]=F.rooms[f.i]||[0,0,0,0];label(P(x+w/2,y+d/2,1+f.a),f.t,true)
   }
   const fs=W<540?11:13;
-  doorPlate(tale);storyDraw(F,fs);curtain();return true
+  doorPlate(tale);Day.draw();storyDraw(F,fs);Grow.draw();curtain();return true
  }
  function pinAt(e){
   const b=cv.getBoundingClientRect();
   return pins.find(p=>Math.abs(e.clientX-b.left-p.x)<p.d*.65&&Math.abs(e.clientY-b.top-p.y)<p.d*.65)
  }
+ function personAt(x,y){
+  return people.filter(o=>o.w!==actor&&!o.w.guide&&Math.abs(x-o.x)<Math.max(12,o.h*.17)&&y<o.y+7&&y>o.y-Math.max(26,o.h*.8)).sort((a,b)=>b.y-a.y)[0]?.w
+ }
  function roomAt(x,y){
   return roomTags.find(t=>x>=t.x&&x<=t.x+t.w&&y>=t.y&&y<=t.y+23)?.room
  }
- return {render,mark,label,hidden,under:()=>plateEnd,pinAt,roomAt}
+ return {render,mark,label,hidden,under:()=>plateEnd,pinAt,roomAt,personAt}
 })();

@@ -10,21 +10,30 @@ IT-Park Tycoon is a browser game set in the real IT-Park tower in Tashkent. Foun
 ## After you change something
 1. Open `tools/check.html`. It must say that all questions are complete.
 2. If Python and Playwright are available, run `python tools/test_game.py`. `problems` must be empty.
-3. Look at the game at 1280 px and at 390 px wide.
-4. Add one line to `CHANGES.md`: date, who, files, what.
+3. After a change of text run `python tools/test_languages.py`, after a change of the work day `python tools/test_day.py`. Both must report no problems.
+4. Look at the game at 1280 px and at 390 px wide.
+5. Add one line to `CHANGES.md`: date, who, files, what.
 
 ## How the code works
 - Plain HTML, CSS and JavaScript. No framework, no build step. It must work with a double-click, so do not use ES modules, `fetch` of local files or npm packages.
 - The scripts load in the order written in `index.html` and share one global scope. Do not declare the same name twice.
 - `S` is the saved state (`localStorage` key `itpark-tycoon-1`). `S.story` is the current case. If you change its shape, raise `v` in `freshStory()` and convert old saves in `start()`.
-- Phases of a case, `S.story.ph`: `ask` > `go` > `sent` (wrong door or wrong advice) > `go` > `plan` (three steps) > `check` > `result`. Outside a case: `end`, `menu`.
+- Phases of a case, `S.story.ph`: `ask` > `go` > `sent` (wrong door or wrong advice) > `go` > `plan` (three steps) > `check` > `result`. Outside a case: `end`, `menu`, and on a work day `day` (the lobby) and `dayend`.
 - Drawing is a canvas in isometric view: `P(x, y, z)` gives the screen point, `box()` draws a block, `add(L, x, y, fn)` puts a thing in the drawing order. In `box()` use 6-digit colours (`#ffffff`, not `#fff`).
 
-- The map is drawn by `js/overview.js`: floor pictures from `assets/floor-*.png`, then people, the name plate of the division and the labels. `js/5-drawing.js` is only the fallback while the pictures load.
+- The map is drawn by `js/overview.js`: floor pictures from `assets/floor-*.webp`, then people, the name plate of the division and the labels. `js/5-drawing.js` is only the fallback while the pictures load.
 - 3D people live in `js/folk.js`. `Folk(THREE).human(id, female, kind)` builds a person, `.gait()` moves it, `.feel('calm' | 'happy' | 'unsure' | 'cross')` changes the face. Do not put photos on 3D heads.
 - `LOOKS` in `js/folk.js` has one short code per person in the same order as `SIT` (hair, glasses, beard). Keep it like the photo portrait. After a change run `python tools/make_figures.py`.
 - `Crew.who(floor, room)` gives the colleague of a division. The map, the story card and the 3D walk use the same one.
 - If a founder would stand behind a wall or on the stairs in a floor picture, correct the spot in `doorOf()` in `js/4-story.js`.
+
+- Languages: `LANG` is 0 English, 1 Uzbek (Latin), 2 Russian, 3 Uzbek (Cyrillic). Never write Cyrillic Uzbek by hand: `cyr(text)` makes it from the Latin text, and `byLang([en, uz, ru])` picks the right one. Do not use `row[LANG]`, because there is no fourth column. In Uzbek Latin write o‘ and g‘ with ‘ and the hard sign with ’; `cyr()` needs both. Exceptions are in `CYR_WORDS`, Latin names in `CYR_KEEP`. `Words.use(lang)` in `js/language.js` puts the texts of that language into `SIT`, `FEEL`, `STEPS`, `LX`, `CLUE`, `CHK`, `REF`, `LAW`, `CH`, `FLOORS` and `TYPES`, so all other code simply reads those lists. Never write separate screens for one language.
+- New text in the story, the header or a toast: write `tl('English {0}', value)` and add a row `English|Uzbek|Russian` to `UI_ROWS`. New text in the campus or the 3D walk: add a row to `js/text-campus.js`; it is replaced on the screen.
+- The work day is `Day` in `js/day.js`. While it is on, `S.story` is the day's case and the normal story waits in `S.shift.other`.
+- Growth is `Grow` in `js/grow.js`. `Grow.help()` gives what all open rooms do for a work day, `Grow.steps(floor, room)` the minutes of a division, `Grow.wishes()` the open complaints, `Grow.GOALS` the three goals of each floor. Prices and stars of the floors are in `NEED` in `js/1-floors.js`.
+- `Day.pass('ask' | 'right' | 'wrong' | 'miss' | 'done')` moves the clock and notes what cost time. Every number that a player feels must also be written on the screen; do not add hidden rules.
+- After a change of prices, goals, minutes or patience run `python tools/test_grow.py`. The mixed player should lose somebody on the first days, help everybody after building, and open floor 11 around day 10. The lazy player should fall behind from day 4.
+- `Sound.play('click' | 'bell' | 'door' | 'right' | 'wrong' | 'solved' | 'leave')`.
 
 ## How to add a person
 All lists in `js/3-questions.js` have the same order. Person number `i` needs a row in each of them:
@@ -38,6 +47,8 @@ All lists in `js/3-questions.js` have the same order. Person number `i` needs a 
 | `CLUE` | 2 pairs `[question, reply]` |
 | `CHK` | `[question, right answer, wrong, wrong, why]` |
 | `REF` | `'i.k': 'text'` for each answer that leads to the wrong division |
+
+Then add the same block to `js/text-uz.js` and `js/text-ru.js`. The 16 lines of a block are explained at the top of `js/text-uz.js`.
 
 An answer is `{t, f, to, st, cr, rep, h, r}`: text, floor, room number, stars, credits, reputation, result title, result text. No `f` and `to` means it is the player's own advice. `st: 3` is the best answer, and there is exactly one. `st: 2` is half right, `st: 1` is wrong. Room numbers are the positions in `PLAN` in `js/1-floors.js`, starting from 0.
 Chapters are in `CH` in `js/4-story.js`. Chapters 1 to 4 are in `js/3-questions.js`, chapters 5 to 9 in `js/dispatch.js`.

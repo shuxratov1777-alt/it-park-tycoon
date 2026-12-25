@@ -90,17 +90,17 @@ const Park = (() => {
    p.alert=1+(p.issues===0?0:Math.floor(Math.random()*problems.length));
    note(problems[p.alert-1][0]+' needs a decision.');
   }
-  if(entries().some(x=>x.due===S.day&&x.step<3)&&!$('campus').open)toast('A visitor is back. Open Campus to meet them.');
+  if(entries().some(x=>x.due===S.day&&x.step<3)&&!$('campus').open)toast(tl('A visitor is back. Open Campus to meet them.'));
   badge();
  }
  function badge(){
   const n=ready().length+Number(!!state().alert);
-  $('parkBtn').textContent='Campus'+(n?' · '+n:'');
+  $('parkBtn').textContent=tl('Campus')+(n?' · '+n:'');
  }
  function link(i){
   const x=state().people[i];
-  if(!x)return '<button class="returnLink" data-park="network">Contact unlocked · View network →</button>';
-  return '<button class="returnLink" data-park="person" data-id="'+i+'">'+SIT[i].n+' · '+(x.step===3?'View outcome':x.due>S.day?'Returns on day '+x.due:'Ready to meet')+' →</button>';
+  if(!x)return '<button class="returnLink" data-park="network">'+tl('Contact unlocked · View network')+' →</button>';
+  return '<button class="returnLink" data-park="person" data-id="'+i+'">'+SIT[i].n+' · '+(x.step===3?tl('View outcome'):x.due>S.day?tl('Returns on day {0}',x.due):tl('Ready to meet'))+' →</button>';
  }
  let screen='map',id=0,flash='';
  const D=()=>$('campus');
@@ -114,7 +114,7 @@ const Park = (() => {
   const head=portrait(x.i)+title(q.n+' · '+q.b,'Trust '+x.trust+'/5 · '+(x.step===3?'Partnership review':'Visit '+(x.step+2)+' of 4'))+bar(x.trust,5);
   const pair=pairs.findIndex(([a,b])=>a===x.i||b===x.i);
   const [a,b,subject]=pairs[pair],peer=a===x.i?b:a;
-  const joint=p.pairs?.[pair]?'<p>Shared project · '+subject+' · +10/day</p>':p.people[peer]?btn('Join '+SIT[peer].n+' · '+subject,'joint',pair,0,'A shared decision for both visitors'):('<p class="peer">Meet '+SIT[peer].n+' in chapter '+(chOf(peer)+1)+' to unlock '+subject+'.</p>');
+  const joint=p.pairs?.[pair]?'<p>Shared project · '+subject+' · +10/day</p>':p.people[peer]?btn('Join '+SIT[peer].n+' · '+subject,'joint',pair,0,'A shared decision for both visitors'):('<p class="peer">'+tl('Meet {0} in chapter {1} to unlock {2}.',SIT[peer].n,chOf(peer)+1,subject)+'</p>');
   const history=joint+'<details class="diary"><summary>Decision history</summary>'+x.log.map(l=>'<p>'+l+'</p>').join('')+'</details>';
   if(x.step===3)return head+title(x.ending,x.outcome)+history+go('All visitors','people');
   const wait=delay>0?btn('Advance '+delay+' day'+(delay>1?'s':''),'wait',delay,0,'Collect daily income and progress projects'):'';
@@ -124,7 +124,7 @@ const Park = (() => {
    ask=x.intro+' '+r[0];
    options=btn('Try '+r[1],'choose',0,active(0)?30:60,'+2 trust · Results in 2 days')+btn('Go ahead with '+r[2],'choose',1,0,'+90 credits · Faster, with support work ahead');
   }else if(x.step===1){
-   ask=r[3+x.route]+' Can we bring in '+r[5]+' or should we look for funding?';
+   ask=r[3+x.route]+' '+tl('Can we bring in {0} or should we look for funding?',r[5]);
    const ally=entries().find(y=>y.step===3&&y.trust>=4);
    options=btn('Recruit '+r[5],'choose',0,ally?40:120,(ally?SIT[ally.i].n+' referred a candidate. ':'')+'+2 trust · Build in-house')+
     btn('Arrange an investor pitch','choose',1,0,x.trust>=3||p.events[2]?'Gain 180 credits · Staying local later costs 2 reputation':'Needs 3 trust or an investor meeting',x.trust<3&&!p.events[2])+
@@ -154,10 +154,10 @@ const Park = (() => {
    case 'team':return title('Learning centre','Employees earn 6 credits per level per day and cost 4 in wages. Below 40 morale they stop contributing. Events and emergencies affect morale.')+
     hires.map(([name,role,perk],i)=>{
      const t=p.team[i];
-     return '<section>'+portrait(65+i)+'<h3>'+name+' · '+role+'</h3><p>'+perk+'.</p>'+(t?
+     return '<section>'+portrait(65+i)+'<h3>'+who(name)+' · '+role+'</h3><p>'+perk+'.</p>'+(t?
       '<small>Level '+t.level+' · Morale '+t.mood+'%'+(active(i)?'':' · Rest needed')+'</small>'+bar(t.mood,100)+
       (t.level<3?(t.trained?btn('Promote','promote',i,100,'+1 level · +15 morale'):btn('Train','train',i,60,'Prepare for promotion · +10 morale')):'<p>Senior specialist</p>')+
-      (t.mood<100?btn('Give time off','rest',i,25,'+35 morale'):''):btn('Hire '+name,'hire',i,160))+'</section>';
+      (t.mood<100?btn('Give time off','rest',i,25,'+35 morale'):''):btn('Hire '+who(name),'hire',i,160))+'</section>';
     }).join('');
    case 'network':return title('Regional & global offices',p.contacts.length+' contacts from chapters 5–9 · Each saves 5 credits on setup, up to 100. '+(active(2)?'Rano saves another 80.':''))+
     sites.map(([city,region,cost,inc,company],i)=>p.sites.includes(i)?
@@ -213,8 +213,8 @@ const Park = (() => {
   const pin=(label,k,x,y)=>`<button class="pin" data-do="nav" data-v="${k}" style="left:${x}%;top:${y}%">${label}</button>`;
   d.innerHTML=`<div class="parkTop"><button data-do="nav" data-v="map" class="brand">Campus</button><button data-do="nav" data-v="career">${rank[0]} · ${p.xp} XP</button><span>Day ${S.day} &nbsp; <b>${money(S.cash)} cr</b> &nbsp; ${income()>=0?'+':''}${money(income())}/day</span><button data-do="close" aria-label="Close campus">×</button></div>
   <div class="parkBody"><div class="parkView ${room?'indoor':''}">
-  ${room?`<img src="assets/photo-${room}.jpg" alt="IT-Park floor 6"><button class="backMap" data-do="nav" data-v="map">← Campus map</button><span class="location">Floor 6 · ${{joint:'Meeting suite',person:'Meeting room',people:'Lift lobby',career:'Glass corridor',incident:'Office entrance'}[screen]}</span>`:
-   `<div class="aerial"><img src="assets/towers.png" alt="Illustrated campus in Tashkent">${pin('Founder desk','people',44,63)+pin('Team','team',27,33)+pin('Events','events',81,62)+pin('Plaza','plaza',46,84)+pin('Offices','network',78,35)}</div>`}
+  ${room?`<img src="assets/photo-${room}.jpg" alt="IT-Park floor 6"><button class="backMap" data-do="nav" data-v="map">← Campus map</button><span class="location">${tl('Floor {0}',6)} · ${{joint:'Meeting suite',person:'Meeting room',people:'Lift lobby',career:'Glass corridor',incident:'Office entrance'}[screen]}</span>`:
+   `<div class="aerial"><img src="assets/towers.webp" alt="Illustrated campus in Tashkent">${pin('Founder desk','people',44,63)+pin('Team','team',27,33)+pin('Events','events',81,62)+pin('Plaza','plaza',46,84)+pin('Offices','network',78,35)}</div>`}
   </div><div class="parkPanel"><div class="parkNav"><button data-do="nav" data-v="map">Overview</button><button data-do="nav" data-v="people">Visitors · ${ready().length}</button><button data-do="wait" data-v="1">Next day →</button></div>
   ${flash?'<p role="status" class="notice">'+flash+'</p>':''}
   ${p.alert&&screen!=='incident'?'<button class="alertPark" data-do="nav" data-v="incident">! '+problems[p.alert-1][0]+' · Respond →</button>':''}
@@ -278,9 +278,9 @@ const Park = (() => {
    }
    case 'choose':msg=choose(p.people[id],v);break;
    case 'wait':days=v;xp=0;break;
-   case 'hire':p.team[v]={level:1,mood:85};msg=hires[v][0]+' joined your team.';break;
-   case 'train':t.trained=true;t.mood=Math.min(100,t.mood+10);xp=0;msg=hires[v][0]+' is ready for promotion.';break;
-   case 'promote':t.level++;t.trained=false;t.mood=Math.min(100,t.mood+15);msg=hires[v][0]+' reached level '+t.level+'.';break;
+   case 'hire':p.team[v]={level:1,mood:85};msg=who(hires[v][0])+' joined your team.';break;
+   case 'train':t.trained=true;t.mood=Math.min(100,t.mood+10);xp=0;msg=who(hires[v][0])+' is ready for promotion.';break;
+   case 'promote':t.level++;t.trained=false;t.mood=Math.min(100,t.mood+15);msg=who(hires[v][0])+' reached level '+t.level+'.';break;
    case 'rest':t.mood=Math.min(100,t.mood+35);xp=0;msg='Morale recovered.';break;
    case 'picnic':mood(25);days=1;xp=0;msg='The team took a break in the garden.';break;
    case 'clinic':case 'mentor':{

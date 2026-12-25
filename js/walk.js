@@ -90,6 +90,7 @@
  const plane=new Q.PlaneGeometry(1,1);
  function shade(p,x,z,w,h){const o=mesh(p,plane,shadowMat,x,.009,z,w,h,1);o.rotation.x=-pi/2;return o}
  function label(p,text,x,y,z,w,h,angle=0,bg='#182728',color='#ffffff'){
+  text=inWords(text);
   const key=text+bg+color+w/h;
   if(!cache.has(key)){
    const t=tex(768,Math.max(64,Math.round(768*h/w)),(c,a,b)=>{
@@ -203,7 +204,7 @@
    const rects3=rects(cell).map(([u,v,l,d])=>[X(u),Z(v),l*scale,d*scale]);
    const s=a<5?-1:1;
    return {i,f,s,cell,side,vertical,dx,dz,x,z,rects:rects3,look,type:type||built?.t,
-    name:name||(built?TYPES[built.t].n:'Open space'),occupied:!!(name||built)}
+    name:nameOf(f,i)||(built?TYPES[built.t].n:tl('Free room')),occupied:!!(name||built)}
   });
   places=rooms3.filter(r=>r.occupied);
   const lines=new Map();
@@ -379,6 +380,18 @@
    for(let l of [-.8,.8])block(p,black,x+l,2.86,cz,.09,.15,d)
   }
   if(!r.occupied)return;
+  if(level===6&&r.i===9){
+   // Leave the entry free for founders on their way to Analytics.
+   r.workstations=developers.map((_,index)=>{
+    const x=a+3.04+index*1.98;
+    desk(x,b+1.16,pi);
+    return [x,b+1.97]
+   });
+   solid(white,a+1.05,.39,b+.55,1.24,.78,.76);
+   for(let j=0;j<5;j++)block(p,j%2?white:'#627793',a+1.05,.81+.05*j,b+.55,.37,.048,.26);
+   label(p,'ANALYTICS   /   IT-PARK TYCOON',cx,2.07,b+.09,3.55,.36,0,'#163734','#e5f7cb');
+   return
+  }
   if(type==='lounge'){
    const x=a+2.04;
    for(let i=0;i<4;i++){
@@ -537,9 +550,27 @@
   return mesh(p,forms.get(key),c,0,0,0)
  }
  // People come from folk.js: modelled heads, hair and clothes instead of photographs.
+ // The three game developers sit in Analytics. Their looks are modelled like everyone else's.
+ const developers=[
+  {style:{look:'s',cloth:'#6b4a38',wear:'jacket',pin:'badge',hair:'#2f211c'},
+   topic:['Indicators','Ko‘rsatkichlar','Показатели'],
+   line:['I helped build IT-Park Tycoon. In Analytics we design indicators to track resident activity. When you compare two months, check that both use the same definition of an active company.',
+   'Men IT-Park Tycoon o‘yinini yaratishda qatnashdim. Biz rezidentlar faoliyatini baholash uchun ko‘rsatkichlar ishlab chiqamiz. Ikki oyni solishtirganda faol kompaniya ta’rifi bir xil ekanini tekshiring.',
+   'Я участвовал в разработке IT-Park Tycoon. Мы разрабатываем показатели деятельности резидентов. Сравнивая два месяца, проверьте, одинаково ли определена активная компания.']},
+  {style:{look:'sga',cloth:'#5b4146',wear:'knit',hair:'#1b1a20'},
+   topic:['Reports','Hisobotlar','Отчётность'],
+   line:['I helped build IT-Park Tycoon. Our team prepares analytical reports. If an office reports zero exports, I first check whether the figure is zero or the report is missing.',
+   'Men IT-Park Tycoon o‘yinini yaratishda qatnashdim. Biz tahliliy hisobotlar tayyorlaymiz. Eksport nol bo‘lsa, bu haqiqiy nolmi yoki hisobot kelmaganmi, tekshiraman.',
+   'Я участвовал в разработке IT-Park Tycoon. Мы готовим аналитические отчёты. Увидев нулевой экспорт, я проверяю, действительно ли он равен нулю или отчёт ещё не поступил.']},
+  {style:{look:'sgx',cloth:'#202d50',wear:'jacket',pin:'square',hair:'#231b1c'},
+   topic:['Data analysis','Ma’lumotlar tahlili','Анализ данных'],
+   line:['I helped build IT-Park Tycoon. Our team interprets resident data. If total sales rise, I check how much came from new companies and how much came from existing ones.',
+   'Men IT-Park Tycoon o‘yinini yaratishda qatnashdim. Biz rezidentlar ma’lumotlarini tahlil qilamiz. Savdo oshsa, yangi va avvalgi kompaniyalarning hissasini alohida tekshiraman.',
+   'Я участвовал в разработке IT-Park Tycoon. Мы анализируем данные резидентов. При росте продаж я отдельно проверяю вклад новых компаний и тех, кто уже работал.']}
+ ];
  const folk=Crew.people();
  function human(id,female,kind){
-  const o=folk.human(id,female,kind);scene.add(o.root);shade(o.root,0,0,1.16,.76);return o
+  const o=folk.human(id,female,kind,kind==='developer'?developers[id-100].style:{});scene.add(o.root);shade(o.root,0,0,1.16,.76);return o
  }
  const gait=(o,dt,walking)=>folk.gait(o,dt,walking,active===o&&!ui.hidden);
  const employees=[['Saida','Mentor'],['Otabek','Producer'],['Rano','Trade adviser']];
@@ -558,7 +589,7 @@
    add(s.i,lookOf(s.i).long,'case',q.n,q.b,r?.host?.[0]??-.83,r?.host?.[1]??-.55,r?Math.atan2(-r.dx,-r.dz):.28,s.i).room=r
   }
   employees.forEach(([n,j],i)=>{
-   const o=add(65+i,i!==1,'employee',n,j,i===0?.95:i===1?-2.51:2.51,i===0?.38:-1.55,0,i);
+   const o=add(65+i,i!==1,'employee',who(n),j,i===0?.95:i===1?-2.51:2.51,i===0?.38:-1.55,0,i);
    if(i){
     const x=X(i===1?(level===6?2.95:4.05):(level===6?9.14:8.14));
     o.track=[[o.x,o.z],[x,-1.55],[x,Z(6.96)],[0,Z(6.96)],[x,Z(6.96)],[x,-1.55]];o.index=1;o.speed=0;
@@ -568,10 +599,19 @@
    const q=SIT[x.i],r=places.filter(o=>o.i!==goal?.i||goal.f!==level)[i];
    add(x.i,lookOf(x.i).long,'return',q.n,q.b,...r.host,Math.atan2(-r.dx,-r.dz),x.i).room=r
   });
+  const office=level===6&&places.find(r=>r.i===9);
+  if(office?.workstations){
+   office.workstations.forEach(([x,z],i)=>{
+    const role=byLang(['Developer','Dasturchi','Разработчик']);
+    const worker=add(100+i,false,'developer',role+' '+(i+1),byLang(developers[i].topic),x,z,0,i);
+    worker.room=office;
+    worker.visitPoint=pt(nearest(x,z+1.18,(a,b)=>inside3(office,a,b)&&visible([x,z],[a,b],.08)));
+   })
+  }
   for(const [i,r] of places.entries()){
    if(!r.host||people.some(o=>o.room===r))continue;
    const w=Crew.who(level,r.i);
-   const o=add(w.id,w.female,'desk',w.name,r.type==='office'?'Assistant, '+r.name:r.name,...r.host,Math.atan2(-r.dx,-r.dz),r);
+   const o=add(w.id,w.female,'desk',who(w.name),r.type==='office'?'Assistant, '+r.name:r.name,...r.host,Math.atan2(-r.dx,-r.dz),r);
    o.room=r
   }
   roster=stamp()
@@ -584,6 +624,7 @@
    const v=o.root.position,dist=Math.hypot(px-v.x,pz-v.z);
    let angle=dist<2.84?Math.atan2(px-v.x,pz-v.z):o.room?Math.atan2(-o.room.dx,-o.room.dz):o.kind==='case'?.3:-.54;
    let walking=false;
+   if(o.kind==='developer'&&dist>=2.84)angle=pi;
    if(o.track){
     const [a,b]=o.track[o.index],u=a-v.x,w=b-v.z,d=Math.hypot(u,w);
     if(d<.05)o.index=(o.index+1)%o.track.length;
@@ -608,10 +649,12 @@
  function closePanel(){Park.endMeeting();ui.hidden=true;active=null;stop()}
  function directory(){
   const p=Object.values(S.park.people).filter(x=>x.step<3&&x.due<=S.day);
-  panel('Floor '+level+' directory','<p>Choose a destination to walk there. Move to take over.</p>'+
+  panel(tl('Floor {0} directory',level),'<p>Choose a destination to walk there. Move to take over.</p>'+
    act('liftRoute','↑ ↓ &nbsp; Elevators · all floors')+
    (live()?act('resume','Story · '+SIT[S.story.i].n):'')+
-   '<h3>People nearby</h3>'+people.map((o,i)=>o.kind==='desk'?'':act('visit',o.name+' · '+o.job+(o.kind==='return'?' ↗':''),i)).join('')+
+   (level===6?'<h3>'+byLang(['Analytics · Game developers','Tahlil · O‘yin dasturchilari','Аналитика · Разработчики игры'])+'</h3>'+
+     people.map((o,i)=>o.kind==='developer'?act('visit',o.name+' · '+o.job,i):'').join(''):'')+
+   '<h3>People nearby</h3>'+people.map((o,i)=>o.kind==='desk'||o.kind==='developer'?'':act('visit',o.name+' · '+o.job+(o.kind==='return'?' ↗':''),i)).join('')+
    (p.length>4?act('page','More visitors · group '+(page+1)+' of '+Math.ceil(p.length/4)):'')+
    (!p.length?'<p>No returning visitors yet. Complete cases from chapters 1–4, then advance the day.</p>':'')+
    act('advance','Next day · current day '+S.day)+
@@ -629,7 +672,7 @@
   }else if(s.ph==='go'){
    const a=cur();
    if(own()){skip();return casePanel()}
-   h='<p>Meet '+q.n+' at '+place(a)+'.</p>'+act('routeCase',level===a.f?'Walk to the room':'Walk to the lifts · Floor '+a.f)+act('fast','Skip the walk')
+   h='<p>'+tl('Meet {0} here: {1}',q.n,place(a))+'</p>'+act('routeCase',level===a.f?'Walk to the room':'Walk to the lifts · '+tl('Floor {0}',a.f))+act('fast','Skip the walk')
   }else if(s.ph==='sent')h='<p>'+cur().r+'</p>'+act('refer','Follow the referral');
   else if(s.ph==='plan')h=STEPS[s.i].map(([a,b])=>'<p><strong>'+a+'</strong><br>'+b+'</p>').join('')+act('check','Quick check');
   else if(s.ph==='check'){
@@ -640,6 +683,15 @@
  function converse(o){
   active=o;
   yaw=Math.atan2(o.root.position.x-px,pz-o.root.position.z)+.16;pitch=-.11;
+  if(o.kind==='developer'){
+   const profile=developers[o.data];
+   const title=byLang(['Analytics','Tahlil','Аналитика'])+' · '+o.job;
+   const links=people.map((person,index)=>person.kind==='developer'&&person!==o?
+    act('visit',person.name+' · '+person.job,index):'').join('');
+   const photo=Crew.shot(100+o.data,false,'developer',profile.style);
+   return panel(title,photo+'<p>'+byLang(profile.line)+'</p><h3>IT-Park Tycoon</h3>'+links+
+    act('back',byLang(['Back to the office','Ofisga qaytish','Вернуться в офис'])))
+  }
   if(o.kind==='case')return casePanel();
   if(o.kind==='return'){
    return Park.meeting('person',o.data,panel)
@@ -653,7 +705,7 @@
   panel(o.name+' · '+o.job,'<p>'+(match?match.niz:'Welcome to '+r.name+'. I can help you find your way around this floor.')+'</p>'+act('directory','Find a colleague')+'<button data-park="map">Campus services</button>')
  }
  function liftPanel(){
-  panel('Select a floor','<p>You are on floor '+level+'.</p>'+ORDER.map(f=>f===level?'':act('ride','Floor '+f+' · '+({5:'Residents & HR',6:'Executive & export',9:'Ventures',10:'Events & PR',11:'Startups'})[f],f)).join(''))
+  panel('Select a floor','<p>'+tl('You are on floor {0}.',level)+'</p>'+ORDER.map(f=>f===level?'':act('ride',tl('Floor {0}',f)+' · '+({5:'Residents & HR',6:'Executive & export',9:'Ventures',10:'Events & PR',11:'Startups'})[f],f)).join(''))
  }
  function stop(){keys={};stick=[0,0];drag=null;$('knob3').style.transform=''}
 
@@ -676,13 +728,36 @@
   if(!found&&nearLift()&&nearLift().s*Math.sin(yaw)>.55)return 'enter';
   return found
  }
+ let lesson=null;
+ window.trainingVisit=info=>{
+  lesson=info;
+  $('walkStart').click();
+  if(!engine){dialog.close();return}
+  level=info.floor;px=0;pz=2.65;yaw=0;pitch=-.045;
+  makeFloor(level);
+  const room=places.find(r=>r.i===info.room);
+  dialog.classList.add('lesson');
+  const leave=document.createElement('button');
+  leave.id='lessonExit';leave.textContent=info.fallback;
+  leave.onclick=()=>dialog.close();dialog.append(leave);
+  path(...room.at,()=>{
+   yaw=angleTo(...room.host);
+   panel(info.name,'<p>'+info.message+'</p><button id="lessonDone">'+info.action+'</button>');
+   $('lessonDone').onclick=()=>{info.done();dialog.close()}
+  })
+ };
  function prompt(){
+  if(lesson){
+   $('where3').textContent=lesson.name;
+   $('use3').textContent=lesson.walking;
+   return
+  }
   const r=roomAt(px,pz);
   const here=inCab()?'Elevator':r?r.name:Math.abs(px)<2&&pz>0?'Lift lobby':px<0?'West corridor':'East corridor';
   const hint=goal&&r?.i!==goal.i?' · '+nameOf(goal.f,goal.i)+' F'+goal.f:'';
   if($('where3').textContent!==here+hint)$('where3').textContent=here+hint;
   const a=findNearby();
-  const txt=trip?'Floor '+trip.to+' · Moving…':plan?'Walking · Stop':a==='arrive'?'Meet '+SIT[S.story.i].n:a==='lift'?'Select floor':a==='enter'?'Enter lift':a?'Talk to '+a.name:goal?'Continue to '+SIT[S.story.i].n:'Directory';
+  const txt=trip?tl('Floor {0}',trip.to)+' · Moving…':plan?'Walking · Stop':a==='arrive'?'Meet '+SIT[S.story.i].n:a==='lift'?'Select floor':a==='enter'?'Enter lift':a?'Talk to '+a.name:goal?'Continue to '+SIT[S.story.i].n:'Directory';
   if($('use3').textContent!==txt)$('use3').textContent=txt;
  }
  function use(){
@@ -712,10 +787,17 @@
   if(k==='visit'){
    const o=people[i],v=o.root.position;
    const spot=nearest(v.x,v.z,(a,b)=>Math.hypot(v.x-a,v.z-b)>1.14&&visible([a,b],[v.x,v.z],.14));
-   const [x,z]=o.room?.at||(spot>=0?pt(spot):[v.x,v.z]);
+   const [x,z]=o.visitPoint||o.room?.at||(spot>=0?pt(spot):[v.x,v.z]);
    return path(x,z,()=>{yaw=Math.atan2(v.x-px,pz-v.z);if(o.kind==='case'&&findNearby()==='arrive')use();else converse(o)},o)
   }
-  if(k==='room')return toRoom(places[i]);
+  if(k==='room'){
+   const room=places[i];
+   const first=people.find(o=>o.kind==='developer'&&o.room===room);
+   if(first&&!goal){
+    return path(...first.visitPoint,()=>{yaw=angleTo(first.x,first.z);pitch=-.12;prompt()})
+   }
+   return toRoom(room)
+  }
   if(k==='ask')ask(i);
   if(k==='answer')answer(i);
   if(k==='routeCase')return routeCase();
@@ -884,10 +966,11 @@
   if(ui.hidden&&stamp()!==roster)spawn();
   if(trip){
    trip.time+=dt;
-   if(trip.time>.85&&!trip.changed){trip.changed=true;makeFloor(trip.to)}
+   if(trip.time>.85&&!trip.changed){trip.changed=true;Sound.play('bell');makeFloor(trip.to)}
    if(trip.time>2.2){trip=null;prompt();if(goal&&goal.f===level)routeCase()}
   }
   animateDoors(dt);
+  if(lesson){keys={};stick=[0,0]}
   if(ui.hidden&&!trip)motion(dt);
   updatePeople(dt);
   cam.rotation.set(pitch,-yaw,0,'YXZ');
@@ -918,9 +1001,12 @@
  };
  dialog.addEventListener('close',()=>{
   cancelAnimationFrame(frameId);Park.endMeeting();stop();plan=goal=trip=null;
+  if(lesson){
+   lesson=null;dialog.classList.remove('lesson');$('lessonExit')?.remove();ui.hidden=true;return
+  }
   S.walkPoint={px,pz,yaw,pitch,level,plan:2};after()
  });
- dialog.addEventListener('cancel',e=>{if(!ui.hidden){e.preventDefault();closePanel()}});
+ dialog.addEventListener('cancel',e=>{if(!lesson&&!ui.hidden){e.preventDefault();closePanel()}});
  $('campus').addEventListener('close',()=>{if(dialog.open){closePanel();spawn()}});
  dialog.addEventListener('click',e=>{
   const choice=e.target.closest('[data-do]');
@@ -935,7 +1021,7 @@
  });
  addEventListener('resize',resize);addEventListener('blur',stop);
  addEventListener('keydown',e=>{
-  if(!dialog.open||$('campus').open)return;
+  if(!dialog.open||lesson||$('campus').open)return;
   if(e.code==='Escape'||!ui.hidden||trip)return;
   if(['KeyE','KeyM'].includes(e.code)){if(!e.repeat)command(e.code==='KeyE'?'use':'directory');return}
   if(/^(Arrow|Key[WASD]|Shift)/.test(e.code)){keys[e.code]=true;e.preventDefault()}

@@ -1,26 +1,27 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>IT-Park Tycoon</title>
-<meta name="claude:search" content="A playable isometric office tycoon game set in a 20-storey technology park tower. The player builds dev teams, resident offices, labs and halls, takes contracts, earns credits and reputation, and unlocks floors 5, 6, 9, 10 and 11. IT Park Uzbekistan green, grey and white branding, cutaway floors with small walking people. Rooms follow real department plans. In the story, founders arrive with a business or legal question, the player picks one of three answers, the founder goes to that division by lift, and the result shows who is responsible and the law. People ride working lifts and climb the stairs between floors, and the view zooms in on them. A management sim, business tycoon or building game prototype.">
+<meta name="claude:search" content="A playable isometric office tycoon game set in a 20-storey technology park tower. The player builds dev teams, resident offices, labs and halls, takes contracts, earns credits and reputation, and unlocks floors 5, 6, 9, 10 and 11. IT-Park Uzbekistan green, grey and white branding, cutaway floors with small walking people. Rooms follow real department plans. In the story, founders arrive with a business or legal question, the player picks one of three answers, the founder goes to that division by lift, and the result shows who is responsible and the law. People ride working lifts and climb the stairs between floors, and the view zooms in on them. A management sim, business tycoon or building game prototype.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preload" as="image" href="assets/floor-5.png">
-<link rel="preload" as="image" href="assets/commute.png">
+<link rel="preload" as="image" href="assets/floor-5.webp">
+<link rel="preload" as="image" href="assets/commute.webp">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/tour.css"><link rel="stylesheet" href="css/campus.css"><link rel="stylesheet" href="css/walk.css"><link rel="stylesheet" href="css/studio.css"></head><body>
+<link rel="stylesheet" href="css/tour.css"><link rel="stylesheet" href="css/campus.css"><link rel="stylesheet" href="css/walk.css"><link rel="stylesheet" href="css/studio.css"><link rel="stylesheet" href="css/academy.css"></head><body>
 
 <header>
 <h1 aria-label="IT-Park Tycoon"><img class="lt" id="logo" alt="IT Park Uzbekistan" src="assets/logo-light.svg"><img class="dk" alt="IT Park Uzbekistan" src="assets/logo-dark.svg"><span>Tycoon</span></h1>
-<div id="speed" role="group" aria-label="Game speed"><button data-s="0">Pause</button><button data-s="1">1×</button><button data-s="4">4×</button></div>
+<select id="gameLanguage" aria-label="Language / Til / Язык"><option value="0">EN</option><option value="1">UZ</option><option value="3">ЎЗ</option><option value="2">RU</option></select><button id="learn" aria-haspopup="dialog">Training ↗</button><div id="speed" role="group" aria-label="Game speed"><button data-s="0">Pause</button><button data-s="1">1×</button><button data-s="4">4×</button></div>
 <div id="stats"><div class="stat"><b id="cash"></b>credits</div><div class="stat"><b id="inc"></b>a day</div><div class="stat"><b id="rep"></b>reputation</div><div class="stat">Day <b id="day"></b></div></div>
 </header>
 
-<nav id="tower" aria-label="Floors"></nav>
+<nav id="tower" aria-label="Floors" data-label="FLOOR"></nav>
 <main id="stage"><canvas id="cv" role="img" aria-label="Cutaway view of the selected floor. Use the room list to build with a keyboard."></canvas><button id="walkStart" aria-haspopup="dialog">Walk in 3D ↗</button><div id="say" hidden></div><div id="toast" role="status"></div><div id="zoom"><button id="zo" aria-label="Zoom out" disabled>−</button><button id="zi" aria-label="Zoom in to the lifts and stairs">+</button></div></main>
 
 <aside>
-<div id="tabs" role="tablist"><button role="tab" id="tstory" data-tab="story">Story</button><button role="tab" id="tbuild" data-tab="build">Build</button><button id="parkBtn" data-park="map" aria-haspopup="dialog">Campus</button></div>
+<div id="tabs" role="tablist"><button role="tab" id="tstory" data-tab="story">Story</button><button role="tab" id="tday" data-day="open">Day</button><button role="tab" id="tbuild" data-tab="build">Build</button><button id="parkBtn" data-park="map" aria-haspopup="dialog">Campus</button></div>
 <div id="story" role="tabpanel" aria-labelledby="tstory"></div>
 <div id="build" role="tabpanel" aria-labelledby="tbuild" hidden>
+<section id="asks"></section>
 <section id="room"></section>
 <section id="goal"></section>
 <section id="job"></section>
@@ -32,7 +33,7 @@
 <script src="js/three.min.js"></script><script src="js/1-floors.js"></script>
 <script src="js/2-rules.js"></script>
 <script src="js/3-questions.js"></script>
-<script src="js/dispatch.js"></script><script src="js/folk.js"></script>
+<script src="js/dispatch.js"></script><script src="js/text-uz.js"></script><script src="js/text-ru.js"></script><script src="js/language.js"></script><script src="js/sound.js"></script><script src="js/grow.js"></script><script src="js/day.js"></script><script src="js/folk.js"></script>
 <script src="js/4-story.js"></script>
 <script src="js/5-drawing.js"></script>
 <script src="js/6-people.js"></script>
@@ -48,4 +49,4 @@
 <button id="use3" data-walk="use">Interact</button>
 <section id="walkPanel" aria-live="polite" hidden></section>
 </dialog>
-<script src="assets/city.js"></script><script src="js/walk.js"></script></body></html>
+<script src="assets/city.js"></script><script src="js/walk.js"></script><dialog id="academy" aria-label="IT-Park"></dialog><script src="js/missions.js"></script><script src="js/text-campus.js"></script><script src="js/locale.js"></script><script src="js/academy.js"></script></body></html>
