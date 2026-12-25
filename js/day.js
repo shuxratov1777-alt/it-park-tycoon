@@ -178,6 +178,15 @@ const Day = (() => {
     const v = S.shift?.list.find((o) => o.i === i);
     if (S.story.ph !== 'day' || !board() || v?.st !== 'wait') return;
     if (S.floor !== SF) goFloor(SF);
+    // a founder who already took this step in Campus has nothing to ask today (BUGS.md B2, B3)
+    const x = v.home && S.park.people[v.i];
+    if (v.home && (!x || x.step >= 3 || x.due > S.day)) {
+      Object.assign(v, { st: 'ok', first: false, end: S.shift.t });
+      goAway(walkerOf(v));
+      toast(tl('{0} already got advice in Campus', SIT[v.i].n));
+      after();
+      return;
+    }
     v.st = 'busy';
     if (v.home) {
       Object.assign(S.story, { ph: 'dayvisit', told: null });

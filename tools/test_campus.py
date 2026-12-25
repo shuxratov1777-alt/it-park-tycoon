@@ -7,7 +7,7 @@ with sync_playwright() as p:
  t.route('https://**',lambda r:r.abort())
  errors=[]
  t.on('pageerror',lambda e:errors.append(str(e)))
- t.goto((Path(__file__).resolve().parents[1]/'index.html').as_uri())
+ t.goto((Path(__file__).resolve().parents[1]/'index.html').as_uri() + '?play=tower')
  t.evaluate("""()=>{delete S.park;S.story.stars=Array(65).fill(3);S.cash=50000;save()}""")
  t.reload()
  print(t.evaluate("""()=>{

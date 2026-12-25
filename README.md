@@ -4,6 +4,16 @@
 
 The tower overview combines five architectural renders with live navigation and animated characters. Select a letter to focus its answer, then choose the answer in Story. In Build, shaded suites are available to open. The fixed-office furniture and seated staff are part of the illustration. The movable people and furnishings added to flexible rooms use the walkthrough models. The exterior and interiors are reconstructions, with floor 6 as the reference for finishes throughout.
 
+## Career: work in the tower as an employee
+
+A new player sees the main menu. **New career** asks for a name, the look of your character, your unit and position, and gives you an ID card. Then walk to your desk in 3D (the action button says **E · Use computer** in your unit's room) or open **IT Park Workplace OS** with the button **My work** in the header.
+
+The computer has Tasks, Mail, Companies, Calendar, Regulations and Profile, all on the same data. Resident Registration and the two analytics units have a full professional task; the other units start with request triage. Every action shows its minutes. Your head of unit reviews each task in four parts and returns it with notes when a decision is wrong. The kitchen on floor 6 has a coffee machine and water. Positions are game titles, and companies, colleagues and numbers in tasks are invented; see `GAME_DESIGN.md` and `NIZOM_MAPPING.md`.
+
+With the regulations on this computer (`nizom/`, not committed), run `python tools/read_nizom.py` and `python tools/build_nizom.py`: each unit then offers its real posts, and the Regulations app and task briefs show the original duties and rights. Without them the game uses short summaries.
+
+Old saves keep playing the tower and see no menu; **Career ↗** in the header starts a career. `index.html?play=tower` opens the tower game directly (the tests use it).
+
 ## First Day at IT-Park
 
 Select Training, Ta’lim or Обучение. The language selector in the header changes the whole game: EN English, UZ Uzbek in Latin letters, ЎЗ Uzbek in Cyrillic letters, RU Russian. The Cyrillic text is made from the Latin text automatically, so correct Uzbek mistakes only in the Latin text. If one Cyrillic word is spelled wrong, add it to `CYR_WORDS` in `js/language.js`. The original clauses of the nizom keep the letters of the source. A lawyer should check the translated legal terms before the game is shared (list in `SOURCES.md`).
@@ -116,6 +126,10 @@ Select **Office view** during story conversations to explore eight real sixth-fl
 | `css/style.css` | Colours, sizes, phone layout | You want a different design |
 | `tools/check.html` | Finds missing parts in the questions | After every change in the questions |
 | `tools/test_languages.py`, `tools/test_day.py` | Check that no English is left, and play whole work days | After a change of text or of the work day |
+| `js/work-rules.js` | Rules of the career: units, positions, tasks, checks. Also runs in Node | You change a task, a check, minutes or positions |
+| `js/career.js`, `js/workos.js`, `css/workos.css` | Main menu, registration, ID card, Workplace OS | You change a career screen |
+| `js/text-work.js` | Uzbek and Russian text of the career | After every new career text; `node tools/work_strings.js` lists missing rows |
+| `tools/test_career.py` | Plays the first career day, 3D desk and coffee, reload, languages | After a change of the career |
 | `tools/test_start.py` | Clicks through the first steps, colleagues, special days, visits and the ending | After a change in `js/start.js`, `team.js`, `homes.js` or `finale.js` |
 | `tools/test_grow.py` | Plays many days, builds what founders ask for and prints when floors open | After a change of prices, goals, minutes or patience |
 | `SOURCES.md` | Where each fact comes from | You check or update a fact |

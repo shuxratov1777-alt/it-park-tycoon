@@ -10,7 +10,7 @@ with sync_playwright() as pw:
         page.set_default_timeout(8000)
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
-        page.goto((root/"index.html").as_uri()); page.evaluate("()=>Guide.finish(true)")
+        page.goto((root/"index.html").as_uri() + '?play=tower'); page.evaluate("()=>Guide.finish(true)")
         page.wait_for_function("typeof Overview!=='undefined' && !!W")
         page.evaluate("""async()=>{
           for(const name of [...Object.keys(PLAN).map(f=>'floor-'+f),'kit','commute','towers']){

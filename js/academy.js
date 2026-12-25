@@ -3,6 +3,7 @@
  const dialog=$('academy'),key='itpark-academy-1';
  let state={lang:0,skills:{},days:{},round:0,shift:0,founders:{},history:[]};
  try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
+ if(ENGLISH_ONLY)state.lang=0;
  const tr=s=>s.includes('|')?byLang(s.split('|'),state.lang):s;
  const text=(i,n)=>tr(missions[i].text[n]);
  const names=['Madina','Aziz','Laylo','Kamol','Nilufar','Timur','Saida','Malika','Sardor'];

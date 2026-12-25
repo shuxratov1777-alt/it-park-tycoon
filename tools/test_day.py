@@ -2,7 +2,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-URL = (Path(__file__).resolve().parent.parent / 'index.html').as_uri()
+URL = (Path(__file__).resolve().parent.parent / 'index.html').as_uri() + '?play=tower'
 PLAY = """async(how)=>{const out=[],click=q=>{const b=document.querySelector(q);if(!b)return false;b.click();return true};
  const sit=()=>S.story,run=n=>{for(let k=0;k<n;k++){walk(1/30);storyTick(1/30,1/30)}};
  for(let day=0;day<8;day++){
@@ -57,7 +57,7 @@ with sync_playwright() as p:
         g.evaluate("()=>{ask(0)}")
         t = g.evaluate("S.shift.t"); i = g.evaluate("S.story.i")
         g.reload(); g.wait_for_timeout(800)
-        g.select_option('#gameLanguage', '2')
+        if not g.evaluate('ENGLISH_ONLY'): g.select_option('#gameLanguage', '2')  # English only for now
         g.click('#tstory'); g.wait_for_timeout(200); g.click('#tday'); g.wait_for_timeout(400)
         print('   back in the day:', g.evaluate("S.shift.t") == t, g.evaluate("S.story.i") == i, g.evaluate("S.story.ph"))
         g.close()

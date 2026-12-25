@@ -8,7 +8,7 @@ with sync_playwright() as p:
     page = browser.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto((Path(__file__).resolve().parent.parent / "index.html").as_uri())
+    page.goto((Path(__file__).resolve().parent.parent / "index.html").as_uri() + '?play=tower')
     page.wait_for_timeout(800)
     result = page.evaluate("""()=>{const F=Crew.people(),bad=[];
       SIT.forEach((q,i)=>{const w='lwkbur'.includes(F.LOOKS[i][0]);if(w!==lookOf(q.h).long)bad.push(q.n+': look and portrait differ');

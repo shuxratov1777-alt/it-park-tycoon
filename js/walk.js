@@ -574,6 +574,9 @@
  }
  const gait=(o,dt,walking)=>folk.gait(o,dt,walking,active===o&&!ui.hidden);
  const employees=[['Saida','Mentor'],['Otabek','Producer'],['Rano','Trade adviser']];
+ // A career player works in the office: colleagues sit at their desks. The founders and the Campus team
+ // (who can be hired) belong to the founder game and are not shown, so nothing here hires people.
+ const careerMode=()=>typeof Career!=='undefined'&&Career.on();
  function spawn(){
   for(const o of people)scene.remove(o.root);
   people=[];
@@ -584,18 +587,18 @@
   const s=S.story,p=S.park;
   const visitors=Object.values(p.people).filter(x=>x.step<3&&x.due<=S.day);
   if(page*4>=visitors.length)page=0;
-  if(live()&&s.ph!=='result'){
+  if(live()&&s.ph!=='result'&&!careerMode()){
    const q=SIT[s.i],r=goal?.f===level?places.find(o=>o.i===goal.i):null;
    add(s.i,lookOf(s.i).long,'case',q.n,q.b,r?.host?.[0]??-.83,r?.host?.[1]??-.55,r?Math.atan2(-r.dx,-r.dz):.28,s.i).room=r
   }
-  employees.forEach(([n,j],i)=>{
+  if(!careerMode())employees.forEach(([n,j],i)=>{
    const o=add(65+i,i!==1,'employee',who(n),j,i===0?.95:i===1?-2.51:2.51,i===0?.38:-1.55,0,i);
    if(i){
     const x=X(i===1?(level===6?2.95:4.05):(level===6?9.14:8.14));
     o.track=[[o.x,o.z],[x,-1.55],[x,Z(6.96)],[0,Z(6.96)],[x,Z(6.96)],[x,-1.55]];o.index=1;o.speed=0;
    }
   });
-  visitors.slice(page*4,page*4+4).forEach((x,i)=>{
+  if(!careerMode())visitors.slice(page*4,page*4+4).forEach((x,i)=>{
    const q=SIT[x.i],r=places.filter(o=>o.i!==goal?.i||goal.f!==level)[i];
    add(x.i,lookOf(x.i).long,'return',q.n,q.b,...r.host,Math.atan2(-r.dx,-r.dz),x.i).room=r
   });
@@ -648,6 +651,7 @@
  }
  function closePanel(){Park.endMeeting();ui.hidden=true;active=null;stop()}
  function directory(){
+  if(careerMode())return workDirectory();
   const p=Object.values(S.park.people).filter(x=>x.step<3&&x.due<=S.day);
   panel(tl('Floor {0} directory',level),'<p>Choose a destination to walk there. Move to take over.</p>'+
    act('liftRoute','↑ ↓ &nbsp; Elevators · all floors')+
@@ -660,6 +664,17 @@
    act('advance','Next day · current day '+S.day)+
    '<h3>Rooms</h3><canvas id="guide3" width="600" height="525" style="width:100%;border-radius:10px"></canvas>'+places.map((r,i)=>act('room',(r.i+1)+' · '+r.name,i)).join('')+
    '<p>Walk with WASD or the touch pad. Drag to look. Press E or tap the prompt to interact. M opens this list. Esc closes a panel or exits.</p>');mapPanel()
+ }
+ // The directory of an employee: the own desk first, then the kitchen, the colleagues of this floor and the rooms.
+ function workDirectory(){
+  const u=Work.unit(S.career.dept),mine=level===u.floor&&places.findIndex(r=>r.i===u.room),cafe=places.findIndex(r=>r.type==='cafe');
+  panel(tl('Floor {0} directory',level),
+   (mine>=0&&mine!==false?act('room','★ '+wt('My desk')+' · '+byLang(u.name),mine):'<p>'+wt('Your desk is on floor {0}. Take the lift.',u.floor)+'</p>')+
+   act('liftRoute','↑ ↓ &nbsp; '+wt('Lifts to all floors'))+
+   (cafe>=0?act('room',wt('Kitchen: coffee and water'),cafe):'')+
+   '<h3>'+wt('Colleagues on this floor')+'</h3>'+people.map((o,i)=>o.kind==='desk'||o.kind==='developer'?act('visit',o.name+' · '+o.job,i):'').join('')+
+   '<h3>'+wt('Rooms')+'</h3><canvas id="guide3" width="600" height="525" style="width:100%;border-radius:10px"></canvas>'+places.map((r,i)=>act('room',(r.i+1)+' · '+r.name,i)).join('')+
+   '<p>'+wt('Walk with WASD or the touch pad. Drag to look. Press E to use what is in front of you. M opens this list.')+'</p>');mapPanel()
  }
  function casePanel(){
   const s=S.story,q=SIT[s.i];
@@ -702,6 +717,13 @@
     (o.data===0?act('visitors','Find founders'):'<button data-park="'+(o.data===1?'events':'network')+'">'+(o.data===1?'Plan an event':'Explore locations')+'</button>')))
   }
   const r=o.data,match=SIT.find(q=>q.a.some(a=>a.st===3&&a.f===level&&a.to===r.i));
+  // an employee who waits for an answer from this unit gets it at once in person (js/work-rules.js)
+  const c=typeof Career!=='undefined'&&Career.on()&&S.career,ask=c&&Work.UNITS.find(u=>u.floor===level&&u.room===r.i&&c.wait.some(w=>w.to===u.id));
+  if(ask){
+   Work.act(c,{type:'talk',to:ask.id});save();
+   return panel(o.name+' · '+byLang(ask.name),'<p>'+wt('Here is what you asked for. I have sent it to your mail as well.')+'</p>'+act('back',wt('Thank you')))
+  }
+  if(careerMode())return panel(o.name+' · '+o.job,'<p>'+(match?match.niz:wt('Welcome to {0}.',r.name))+'</p>'+act('directory',wt('Find a colleague'))+act('back',wt('Back to work')));
   panel(o.name+' · '+o.job,'<p>'+(match?match.niz:'Welcome to '+r.name+'. I can help you find your way around this floor.')+'</p>'+act('directory','Find a colleague')+'<button data-park="map">Campus services</button>')
  }
  function liftPanel(){
@@ -714,9 +736,23 @@
   goal={f:a.f,i:a.to};
   if(level!==a.f)toLift();else toRoom(places.find(r=>r.i===a.to))
  }
+ // Things an employee can use (js/career.js): the own desk, the coffee machine and the water in a kitchen.
+ function workSpot(){
+  if(typeof Career==='undefined'||!Career.on())return null;
+  for(const r of places)if(r.type==='cafe'){
+   const [a,b,w,d]=r.rects[0];
+   if(Math.hypot(px-(a+.59),pz-(b+d/2))<1.35)return 'coffee';
+   if(Math.hypot(px-(a+w-.56),pz-(b+.55))<1.25)return 'water'
+  }
+  const u=Work.unit(S.career.dept);
+  if(level===u.floor&&roomAt(px,pz)?.i===u.room)return 'desk';
+  return null
+ }
+ let seated=false,brew=null;
  function findNearby(){
   if(inCab())return 'lift';
   if(goal&&goal.f===level&&roomAt(px,pz)?.i===goal.i)return 'arrive';
+  const spot=workSpot();if(spot)return spot;
   let found=null,score=10;
   for(const o of people){
    const v=o.root.position,x=v.x-px,z=v.z-pz,d=Math.hypot(x,z),dot=(Math.sin(yaw)*x-Math.cos(yaw)*z)/Math.max(.001,d);
@@ -754,21 +790,43 @@
   }
   const r=roomAt(px,pz);
   const here=inCab()?'Elevator':r?r.name:Math.abs(px)<2&&pz>0?'Lift lobby':px<0?'West corridor':'East corridor';
-  const hint=goal&&r?.i!==goal.i?' · '+nameOf(goal.f,goal.i)+' F'+goal.f:'';
+  const mine=typeof Career!=='undefined'&&Career.on()&&Work.unit(S.career.dept);
+  const hint=goal&&r?.i!==goal.i?' · '+nameOf(goal.f,goal.i)+' F'+goal.f:mine&&!goal&&(level!==mine.floor||r?.i!==mine.room)?' · '+wt('My desk')+' F'+mine.floor:'';
   if($('where3').textContent!==here+hint)$('where3').textContent=here+hint;
   const a=findNearby();
-  const txt=trip?tl('Floor {0}',trip.to)+' · Moving…':plan?'Walking · Stop':a==='arrive'?'Meet '+SIT[S.story.i].n:a==='lift'?'Select floor':a==='enter'?'Enter lift':a?'Talk to '+a.name:goal?'Continue to '+SIT[S.story.i].n:'Directory';
+  const txt=trip?tl('Floor {0}',trip.to)+' · Moving…':plan?'Walking · Stop':a==='desk'?'E · '+wt('Use computer'):a==='coffee'?'E · '+wt('Make coffee'):a==='water'?'E · '+wt('Drink water'):a==='arrive'?'Meet '+SIT[S.story.i].n:a==='lift'?'Select floor':a==='enter'?'Enter lift':a?'Talk to '+a.name:goal?'Continue to '+SIT[S.story.i].n:'Directory';
   if($('use3').textContent!==txt)$('use3').textContent=txt;
  }
  function use(){
   if(plan){plan=null;return}
   const a=findNearby();
+  if(a==='desk'){seated=true;pitch=-.18;stop();WorkOS.open();return}
+  if(a==='coffee')return coffee('menu');
+  if(a==='water'){const r=Work.act(S.career,{type:'water'});save();return panel(wt('Water'),'<p>'+wt('A glass of water: +{0} energy, {1} minutes.',2,Work.cost(S.career,'water'))+'</p>'+act('back',wt('Back to work')))}
   if(a==='lift')liftPanel();else if(a==='enter'){const l=nearLift();path(l.x+l.s*1.4,l.z,()=>liftPanel())}
   else if(a==='arrive'){active=people.find(o=>o.kind==='case');goal=null;skip();casePanel()}
   else if(a)converse(a);else if(goal)routeCase();else directory()
  }
+ // The coffee machine: choose, wait while it runs, take the cup, drink, put the cup on the tray.
+ function coffee(step,i){
+  const D=[wt('Espresso'),wt('Americano'),wt('Black tea'),wt('Green tea')],c=S.career;
+  if(step==='menu')return panel(wt('Coffee machine'),'<p>'+wt('First cup in two hours: +15 energy. Another cup: +3 energy and +3 stress. It takes {0} minutes.',Work.cost(c,'coffee'))+'</p>'+D.map((d,k)=>act('brew',d,k)).join('')+act('back',wt('Back to work')));
+  if(step==='brew'){
+   clearTimeout(brew);Sound.play('door');
+   panel(D[i],'<p class="brewing">'+wt('The machine is running…')+'</p><div class="bar"><div id="brew3"></div></div>');
+   requestAnimationFrame(()=>{const b=$('brew3');if(b){b.style.transition='width 2.4s linear';b.style.width='100%'}});
+   brew=setTimeout(()=>{Sound.play('bell');panel(D[i],'<p>'+wt('Your drink is ready.')+'</p>'+act('cup',wt('Take the cup'),i))},2400);return
+  }
+  if(step==='cup')return panel(D[i],'<p>'+wt('You hold a warm cup.')+'</p>'+act('drink',wt('Drink'),i));
+  if(step==='drink'){
+   const r=Work.act(c,{type:'coffee'});save();const e=r.ev.find(x=>x[0]==='coffee');
+   return panel(D[i],'<p>'+wt('+{0} energy. Energy now {1}.',e?e[1]:0,Math.round(c.needs.energy))+'</p>'+act('tray',wt('Put the cup on the tray')))
+  }
+  if(step==='tray'){Sound.play('click');return closePanel()}
+ }
  function command(k,i){
   if(trip)return;
+  if(['brew','cup','drink','tray'].includes(k))return coffee(k,i);
   if(k==='exit'){dialog.close();return}
   if(k==='back')return closePanel();
   if(k==='use')return use();
@@ -778,7 +836,7 @@
    const o=people.findIndex(o=>o.kind==='case');
    return o>=0&&choosing()?command('visit',o):casePanel()
   }
-  if(k==='advance'){newDay();after();spawn();return directory()}
+  if(k==='advance'){newDay(true);after();spawn();return directory()}
   if(k==='page'){page++;spawn();return directory()}
   if(k==='liftRoute')return toLift();
   if(k==='ride'){
@@ -974,7 +1032,8 @@
   if(ui.hidden&&!trip)motion(dt);
   updatePeople(dt);
   cam.rotation.set(pitch,-yaw,0,'YXZ');
-  cam.position.set(px,1.61+(still.matches?0:.022*Math.sin(bob)),pz);
+  if(seated&&(plan||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||stick[0]||stick[1]))seated=false;
+  cam.position.set(px,(seated?1.18:1.61)+(still.matches?0:.022*Math.sin(bob)),pz);
   lamp.position.set(px,2.43,pz-.56);
   prompt();engine.render(scene,cam)
  }

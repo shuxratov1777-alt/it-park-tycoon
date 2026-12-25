@@ -127,7 +127,7 @@ const Park = (() => {
    o(abroad!=null?'Launch through '+sites[abroad][0]:'Export the product',150,'Needs a foreign desk and 4 trust · +48 credits/day',abroad==null||x.trust<4)]}
  }
  function decide(i,k){
-  const x=state().people[i],q=x&&x.step<3&&offer(x).options[k];
+  const x=state().people[i],q=x&&x.step<3&&x.due<=S.day&&offer(x).options[k]; // not before the founder is due (BUGS.md B2)
   if(!q||q.blocked||q.cost>S.cash)return '';
   S.cash-=q.cost;const msg=choose(x,k);state().xp++;note(msg);badge();
   return msg.slice(msg.indexOf(' · ')+3)
@@ -274,7 +274,7 @@ const Park = (() => {
   switch(cmd){
    case 'pair':{
     const [a,b,subject,,result]=pairs[id];p.pairs??={};
-    if(p.pairs[id])return;
+    if(p.pairs[id]){S.cash+=cost;return}
     p.pairs[id]=v?'Rollout':'Trial';
     for(const i of [a,b]){
      const x=p.people[i];if(!v)x.trust=Math.min(5,x.trust+1);
@@ -320,7 +320,7 @@ const Park = (() => {
   }
   p.xp+=xp;
   if(msg)note(msg);
-  for(let n=0;n<days;n++)newDay();
+  for(let n=0;n<days;n++)newDay(true);
   flash=msg||(days?'Advanced to day '+S.day+'.':'');
   badge();after();render();
  }

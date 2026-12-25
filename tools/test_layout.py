@@ -27,7 +27,7 @@ with sync_playwright() as pw:
  return {floor:f,rooms:places.length,lifts:lifts.length,errors}
  };function resize(){''')
  t.route('**/walk.js',lambda r:r.fulfill(body=s,content_type='application/javascript'))
- t.goto((root/'index.html').resolve().as_uri()); t.evaluate('()=>Guide.finish(true)')
+ t.goto((root/'index.html').resolve().as_uri() + '?play=tower'); t.evaluate('()=>Guide.finish(true)')
  t.click('#walkStart')
  for f in [5,6,9,10,11]:
   result=t.evaluate(f'checkFloor({f})')

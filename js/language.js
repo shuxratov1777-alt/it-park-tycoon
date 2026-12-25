@@ -2,6 +2,9 @@
 // Uzbek Cyrillic is not written by hand: cyr() makes it from the Latin text. Wrong word? Add it to CYR_WORDS.
 // tl('English text {0}', value) gives the text in the chosen language. Words.use(1) puts the Uzbek stories into SIT, FEEL, STEPS and the rest.
 let LANG = 0;
+// English only for now (asked on 25 December 2026). The other languages stay in the code: set this to false to bring them back.
+const ENGLISH_ONLY = true;
+if (ENGLISH_ONLY) document.documentElement.classList.add('english-only');
 // words that do not follow the letter rules; a word on the left also works with endings
 const CYR_WORDS = {
   konsepsiya: 'концепция', litsenziya: 'лицензия', korrupsiya: 'коррупция', direksiya: 'дирекция', kvitansiya: 'квитанция', funksiya: 'функция', aksiya: 'акция', konferensiya: 'конференция',
@@ -382,7 +385,8 @@ Tea for everybody: +{0} minutes.|Hammaga choy: +{0} daqiqa.|Чай для все
 {0} brings tea: +{1} minutes for everybody|{0} choy keltiradi: hammaga +{1} daqiqa|{0} приносит чай: +{1} минут для всех
 The company grows|Kompaniya o‘smoqda|Компания растёт
 {0} · a bigger question|{0} · kattaroq savol|{0} · вопрос посерьёзнее
-The green chairs are comfortable.|Yashil kreslolar juda qulay.|Зелёные кресла удобные.`;
+The green chairs are comfortable.|Yashil kreslolar juda qulay.|Зелёные кресла удобные.
+{0} already got advice in Campus|{0} Kampusda maslahat olib bo‘lgan|{0} уже получил совет в кампусе`;
 const UI_MAP = new Map(UI_ROWS.split('\n').map((l) => l.split('|')).map((r) => [r[0], r]));
 const tl = (en, ...v) => ((LANG && UI_MAP.has(en) && byLang(UI_MAP.get(en))) || en).replace(/\{(\d)\}/g, (_, k) => v[k]);
 const STAFF_RU = {

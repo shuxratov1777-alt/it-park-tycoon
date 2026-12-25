@@ -8,7 +8,7 @@ with sync_playwright() as pw:
  t.route('https://**',lambda r:r.abort())
  errors=[];t.on('pageerror',lambda e:errors.append(str(e)))
  t.on('console',lambda m:print(m.text[:230]) if m.type in ['error','warning'] else None)
- t.goto((Path(__file__).resolve().parents[1]/'index.html').as_uri()); t.evaluate('()=>Guide.finish(true)')
+ t.goto((Path(__file__).resolve().parents[1]/'index.html').as_uri() + '?play=tower'); t.evaluate('()=>Guide.finish(true)')
  def snap(n):
   t.wait_for_timeout(500)
   assert not errors, errors

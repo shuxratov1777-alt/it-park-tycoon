@@ -120,3 +120,11 @@ Claude translated the 65 cases from the English text. Uzbek in Cyrillic letters 
 | Notice of no income | daromad yo‘qligi haqida xabar | уведомление о нулевом доходе |
 | Income group and rates of 1%, 2%, 3% | daromad guruhi, stavka | группа дохода, ставка |
 | Names of divisions | see `UI_ROWS` in js/language.js | see `UI_ROWS` in js/language.js |
+
+## Career mode
+
+The 37 units, their files, section headings and hashes are those of the Training guide (`dutySources` in js/missions.js). The kind of unit comes from the heading of section 2 or 3. The Uzbek and Russian unit names were written for the game from the file names and need a check. The six original clauses are those of `missions`. The positions (intern, specialist, leading specialist, chief specialist, head), salaries, minutes, the 10-day target of the exercise, the head of unit Nodira, the colleagues Bahrom and Dilshod, the companies (Kamalak Labs and others) and all numbers in tasks are invented and describe no real employee, company or procedure. Details: NIZOM_MAPPING.md.
+
+Cabinet of Ministers Resolution No. 589 (https://lex.uz/docs/4422256, version with the amendment of 28 October 2026 No. 593) was read on 25 December 2026. The career uses points 9(c), 10, 12, 13, 14, 18, 19 and 21, read word for word in Russian (18: contributions by the 20th of the next month, annual audit by 1 July; 21: grounds for losing the status): 5 working days to fix defects and no extra documents (p.10), 3 working days to send to the Expert Council and 10 for its review (p.12), 15 working days for the decision (p.13), grounds for refusal (p.14), register, certificate and notices to tax, customs and the bank within 3 working days (p.19). Points 22 to 31 and Annex 2 were read only in summary and are not used.
+
+The regulations themselves are in `nizom/` (38 Word files: 37 regulations and an unsigned approval order). They are internal and old versions: `.gitignore` keeps `nizom/` and the generated `js/nizom-data.js` out of the repository. Their SHA-256 prefixes match `dutySources` in js/missions.js. Post titles and unit titles are verbatim from the files; the English and Russian versions of them need a check.

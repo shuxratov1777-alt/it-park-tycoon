@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 with sync_playwright() as p:
     args=["--use-gl=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]
     b=p.chromium.launch(args=args) if Path(p.chromium.executable_path).exists() else p.chromium.launch(channel="chrome",args=args);g=b.new_page()
-    g.goto((ROOT/"index.html").as_uri());g.wait_for_timeout(1200)
+    g.goto((ROOT/"index.html").as_uri() + '?play=tower');g.wait_for_timeout(1200)
     sh=Image.new('RGBA',(13*96,64*160))
     for v,(id,f) in enumerate([(0,1),(1,0),(31,1),(29,0),(55,1),(47,0),(30,1),(45,0)]):
         r=g.evaluate("""([id,f])=>{const Q=THREE,F=Crew.people(),e=new Q.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});e.setSize(192,320,false);

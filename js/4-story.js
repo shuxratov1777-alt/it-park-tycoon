@@ -120,7 +120,7 @@ function speaker() {
 // the talking card on the stage
 function sayCard() {
   const s = S.story,
-    on = tab === 'story' && live() && s.ph !== 'go',
+    on = false, // the words are in the panel now, beside the answers (see storyPanel)
     e = $('say');
   e.hidden = !on;
   if (!on) {
@@ -253,9 +253,11 @@ function storyPanel() {
   )
     .map((_, i) => `<i class="${i + ch.a < s.i ? 'd' : i + ch.a === s.i ? 'n' : ''}"></i>`)
     .join('')}</div></div>`;
+  // who speaks: the card stays in the panel, next to the answers. In the steps and the quick check the panel already
+  // shows the words, so the card only says who is speaking.
   const who = /plan|check/.test(s.ph)
-    ? ''
-    : `<div class="who${s.ph === 'go' ? '' : ' dup'}">${p.f}<div><b>${p.n}</b><span>${p.b}</span></div><p class="say">“${p.t}”</p></div>`;
+    ? `<div class="who mini">${p.f}<div><b>${p.n}</b><span>${p.b}</span></div></div>`
+    : `<div class="who">${p.f}<div><b>${p.n}</b><span>${p.b}</span></div><p class="say">“${p.t}”</p></div>`;
   let body = '';
   const back = away ? `<button class="txt" data-floor="${home()}">${tl('{0} is on floor {1}. Go there', q.n, home())}</button>` : '';
   if (s.ph === 'ask')

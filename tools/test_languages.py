@@ -23,7 +23,9 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     g = b.new_page(viewport={'width': 1280, 'height': 800})
     g.on('pageerror', lambda e: problems.append(f'page error: {e}'))
-    g.goto((ROOT / 'index.html').as_uri())
+    g.goto((ROOT / 'index.html').as_uri() + '?play=tower')
+    if g.evaluate('ENGLISH_ONLY'):
+        print('English only for now (ENGLISH_ONLY in js/language.js): languages not tested.'); print('0 problems'); raise SystemExit
     g.wait_for_timeout(1200)
     g.emulate_media(reduced_motion='reduce')
     g.evaluate('()=>Guide.finish(true)')

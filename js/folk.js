@@ -461,9 +461,9 @@ const Folk=Q=>{
   const fit=LOOKS.filter(l=>WOMEN.includes(l[0])===female&&l[0]!=='r');
   return fit[(id*7+3)%fit.length]
  }
- // style is only for named characters: {look, cloth, wear, pin, hair}
+ // style is only for named characters and the player: {look, cloth, wear, pin, hair, tone}
  function human(id,female,kind,style={}){
-  const look=style.look||lookFor(id,female),tone=look[0]==='k'?'#d6a079':SKINS[(id*3)%5],shade=style.hair||HAIR[id%4];
+  const look=style.look||lookFor(id,female),tone=style.tone||(look[0]==='k'?'#d6a079':SKINS[(id*3)%5]),shade=style.hair||HAIR[id%4];
   const root=new Q.Group(),body=group(root),upper=group(body,0,.96,0);
   const size=(female?.965:1.03)+((id%7)-3)*.0065;root.scale.setScalar(size);
   put(body,legs(id,female,'hip'),clothMat);
@@ -600,7 +600,7 @@ const Crew=(()=>{
  }
  function shot(id,female,kind,style){
   if(broken)return '';
-  const key=id+kind;
+  const key=id+kind+(style?.key||''); // the player's avatar changes, so its picture has its own key
   if(shots[key]===undefined)try{
    const {engine,scene,face,light}=stage(),o=people().human(id,female,kind,style),top=1.6*o.root.scale.x;
    light(false);o.feel('happy');o.root.rotation.y=-.22;scene.add(o.root);

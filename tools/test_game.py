@@ -4,7 +4,7 @@ Run from the project folder:  python tools/test_game.py"""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-page_url = (Path(__file__).resolve().parent.parent / "index.html").as_uri()
+page_url = (Path(__file__).resolve().parent.parent / "index.html").as_uri() + '?play=tower'
 PLAY = """()=>{const bad=[];let n=0,worst=0;
 const run=ph=>{let t=0;while(S.story.ph===ph&&t<90){walk(1/30);storyTick(1/30,1/30);t+=1/30}return t};
 for(let i=0;i<SIT.length;i++)for(const order of [[0,1,2],[1,2,0],[2,0,1]]){n++;const s=S.story;

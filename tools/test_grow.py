@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-URL = (Path(__file__).resolve().parent.parent / 'index.html').as_uri()
+URL = (Path(__file__).resolve().parent.parent / 'index.html').as_uri() + '?play=tower'
 PLAY = """([how,days])=>{const log=[],bad=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  matchMedia('(prefers-reduced-motion: reduce)');
  const day=()=>{Day.open();

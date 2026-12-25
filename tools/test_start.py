@@ -2,7 +2,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-URL = (Path(__file__).resolve().parent.parent / 'index.html').as_uri()
+URL = (Path(__file__).resolve().parent.parent / 'index.html').as_uri() + '?play=tower'
 bad = []
 def ok(name, value, want=True):
     if value != want: bad.append(f'{name}: {value}, not {want}')

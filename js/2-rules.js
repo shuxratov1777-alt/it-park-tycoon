@@ -156,9 +156,16 @@ function after() {
   hud();
   save();
 }
-function newDay() {
+// quiet: a day skipped by hand in Campus or the 3D walk moves the calendar only. It pays no income,
+// reputation or project work, otherwise "Next day" could be clicked for free money (BUGS.md B1).
+function newDay(quiet) {
   S.day++;
   Park.tick();
+  if (quiet) {
+    hud();
+    save();
+    return;
+  }
   S.cash = Math.max(0, S.cash + income());
   S.rep += all().reduce((s, r) => s + TYPES[r.t].rep * r.l, 0);
   for (const [i, r] of Object.entries(rooms(S.floor))) {
