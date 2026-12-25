@@ -95,6 +95,10 @@ The guide uses the 37 Nizom duty files indexed above. Each entry identifies its 
 
 The three developers on floor 6 are modelled in js/folk.js like everybody else. No photographs of them are used. The dialogue and specializations are illustrative.
 
+## Colleagues, special days and the ending
+
+The six colleagues in js/team.js (Feruza, Jahongir, Zuhra, Murod, Kamila, Ravshan), the special days, the desks of founders in the tower and all numbers of these parts are invented for the game. They describe no real employee, event or tenant. The tower of the ending is a simple model, not a measured building.
+
 ## Translations to check
 
 Claude translated the 65 cases from the English text. Uzbek in Cyrillic letters is made automatically from the Uzbek Latin text. The facts, numbers and links are the same in all languages. A lawyer should compare these terms with the official Uzbek and Russian texts on lex.uz before the game is shared:

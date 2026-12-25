@@ -90,7 +90,7 @@ const Park = (() => {
    p.alert=1+(p.issues===0?0:Math.floor(Math.random()*problems.length));
    note(problems[p.alert-1][0]+' needs a decision.');
   }
-  if(entries().some(x=>x.due===S.day&&x.step<3)&&!$('campus').open)toast(tl('A visitor is back. Open Campus to meet them.'));
+  if(entries().some(x=>x.due===S.day&&x.step<3)&&!$('campus').open&&!S.intro&&!Day.on())toast(tl('A visitor is back. Open Campus to meet them.'));
   badge();
  }
  function badge(){
@@ -109,6 +109,29 @@ const Park = (() => {
  const bar=(n,max)=>`<progress value="${n}" max="${max}"></progress>`;
  const title=(t,d='')=>`<h2>${t}</h2><p>${d}</p>`;
  const go=(label,key,sub='')=>btn(label,'nav',key,0,sub);
+ // The question of a returning founder and the answers. Used here and on a work day (js/homes.js).
+ function offer(x){
+  const p=state(),r=pitches[x.i],o=(label,cost,sub,blocked=false)=>({label,cost,sub,blocked});
+  if(!x.step)return {ask:(/imported/.test(x.intro)?'':x.intro+' ')+r[0],options:[o('Try '+r[1],active(0)?30:60,'+2 trust · Results in 2 days'),o('Go ahead with '+r[2],0,'+90 credits · Faster, with support work ahead')]};
+  if(x.step===1){
+   const ally=entries().find(y=>y.step===3&&y.trust>=4),low=x.trust<3&&!p.events[2];
+   return {ask:r[3+x.route]+' '+tl('Can we bring in {0} or should we look for funding?',r[5]),options:[
+    o('Recruit '+r[5],ally?40:120,(ally?SIT[ally.i].n+' referred a candidate. ':'')+'+2 trust · Build in-house'),
+    o('Arrange an investor pitch',0,low?'Needs 3 trust or an investor meeting':'Gain 180 credits · Staying local later costs 2 reputation',low),
+    o('Share a campus specialist',0,'+1 trust · Slower, no hiring cost')]}
+  }
+  const abroad=p.sites.find(i=>i>=2),regional=p.sites.find(i=>i<2);
+  return {ask:x.staffing+' We have a chance at '+r[6]+'. Where should we grow?',options:[
+   o('Stay in Tashkent',0,'Steady income · '+(x.funding===0?25:14)+' credits/day'),
+   o(regional!=null?'Expand to '+sites[regional][0]:'Regional expansion',80,regional!=null?'Regional jobs · +32 credits/day':'Open a regional branch first',regional==null),
+   o(abroad!=null?'Launch through '+sites[abroad][0]:'Export the product',150,'Needs a foreign desk and 4 trust · +48 credits/day',abroad==null||x.trust<4)]}
+ }
+ function decide(i,k){
+  const x=state().people[i],q=x&&x.step<3&&offer(x).options[k];
+  if(!q||q.blocked||q.cost>S.cash)return '';
+  S.cash-=q.cost;const msg=choose(x,k);state().xp++;note(msg);badge();
+  return msg.slice(msg.indexOf(' · ')+3)
+ }
  function person(x){
   const p=state(),q=SIT[x.i],r=pitches[x.i],delay=x.due-S.day;
   const head=portrait(x.i)+title(q.n+' · '+q.b,'Trust '+x.trust+'/5 · '+(x.step===3?'Partnership review':'Visit '+(x.step+2)+' of 4'))+bar(x.trust,5);
@@ -119,24 +142,8 @@ const Park = (() => {
   if(x.step===3)return head+title(x.ending,x.outcome)+history+go('All visitors','people');
   const wait=delay>0?btn('Advance '+delay+' day'+(delay>1?'s':''),'wait',delay,0,'Collect daily income and progress projects'):'';
   if(wait)return head+title('Meeting on day '+x.due,x.log.at(-1))+wait+history+go('All visitors','people');
-  let ask,options;
-  if(!x.step){
-   ask=x.intro+' '+r[0];
-   options=btn('Try '+r[1],'choose',0,active(0)?30:60,'+2 trust · Results in 2 days')+btn('Go ahead with '+r[2],'choose',1,0,'+90 credits · Faster, with support work ahead');
-  }else if(x.step===1){
-   ask=r[3+x.route]+' '+tl('Can we bring in {0} or should we look for funding?',r[5]);
-   const ally=entries().find(y=>y.step===3&&y.trust>=4);
-   options=btn('Recruit '+r[5],'choose',0,ally?40:120,(ally?SIT[ally.i].n+' referred a candidate. ':'')+'+2 trust · Build in-house')+
-    btn('Arrange an investor pitch','choose',1,0,x.trust>=3||p.events[2]?'Gain 180 credits · Staying local later costs 2 reputation':'Needs 3 trust or an investor meeting',x.trust<3&&!p.events[2])+
-    btn('Share a campus specialist','choose',2,0,'+1 trust · Slower, no hiring cost');
-  }else{
-   ask=x.staffing+' We have a chance at '+r[6]+'. Where should we grow?';
-   const abroad=p.sites.find(i=>i>=2),regional=p.sites.find(i=>i<2);
-   options=btn('Stay in Tashkent','choose',0,0,'Steady income · '+(x.funding===0?25:14)+' credits/day')+
-    btn(regional!=null?'Expand to '+sites[regional][0]:'Regional expansion','choose',1,80,regional!=null?'Regional jobs · +32 credits/day':'Open a regional branch first',regional==null)+
-    btn(abroad!=null?'Launch through '+sites[abroad][0]:'Export the product','choose',2,150,'Needs a foreign desk and 4 trust · +48 credits/day',abroad==null||x.trust<4)+go('Open a branch or foreign desk','network');
-  }
-  return head+'<blockquote>“'+ask+'”</blockquote>'+options+history+go('All visitors','people');
+  const o=offer(x),options=o.options.map((q,k)=>btn(q.label,'choose',k,q.cost,q.sub,q.blocked)).join('')+(x.step===2?go('Open a branch or foreign desk','network'):'');
+  return head+'<blockquote>“'+o.ask+'”</blockquote>'+options+history+go('All visitors','people');
  }
  function content(){
   const p=state(),people=entries(),roster=Object.values(p.team),eventsHeld=p.events.reduce((a,b)=>a+b,0);
@@ -327,5 +334,5 @@ const Park = (() => {
   }else if(b.dataset.do&&D().contains(b))action(b);
   else if(b.id==='reset')badge();
  });
- return {portrait,init,record,tick,link,bonus,badge,meeting,action,endMeeting(){inOffice=null}};
+ return {offer,decide,portrait,init,record,tick,link,bonus,badge,meeting,action,endMeeting(){inOffice=null}};
 })();

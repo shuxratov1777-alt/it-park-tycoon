@@ -5,6 +5,7 @@ const cv = $('cv'),
   darkQ = matchMedia('(prefers-color-scheme:dark)');
 const night = () => {
   const t = document.documentElement.dataset.theme;
+  if (Day.on() && S.shift.sp === 'night' && S.shift.t > 480) return true; // hackathon night after 17:00
   return t ? t === 'dark' : darkQ.matches;
 };
 const P = (x, y, z = 0) => [ox + (x - y) * T, oy + (x + y) * T * 0.5 - z * T * 1.1];

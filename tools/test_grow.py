@@ -7,11 +7,15 @@ from playwright.sync_api import sync_playwright
 URL = (Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 PLAY = """([how,days])=>{const log=[],bad=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  matchMedia('(prefers-reduced-motion: reduce)');
- const day=()=>{Day.open();let g=0;
+ const day=()=>{Day.open();
+  if(how!=='lazy'&&S.story.ph==='daystart')for(const k of [0,2,1,3])if(S.crew.own.length<2&&S.cash>Team.MATES[k].c+600)Team.hire(k);
+  Day.doors();let g=0;
   while(S.story.ph==='day'&&g++<80){
    const w=S.shift.list.filter(v=>v.st==='wait').sort((a,b)=>(a.pat+a.at)-(b.pat+b.at));
+   if(how!=='lazy'&&Team.tourOpen()){document.querySelector('[data-day=tour]').click();continue}
    if(!w.length){const b=document.querySelector('[data-day=wait]');if(b)b.click();else break;continue}
    document.querySelector('[data-call="'+w[0].i+'"]').click();
+   if(S.story.ph==='dayvisit'){Homes.decide(Park.offer(S.park.people[w[0].i]).options.findIndex(o=>!o.blocked&&!o.cost));Day.lobby();continue}
    const best=bestOf();let t=0;
    if(how==='mixed'&&(ask(0),rnd()<.34)){answer((best+1)%3);if(S.story.ph==='go')skip()}
    while(!/^day/.test(S.story.ph)&&t++<20){const p=S.story.ph;
@@ -33,7 +37,7 @@ PLAY = """([how,days])=>{const log=[],bad=[];let seed=7;const rnd=()=>(seed=(see
   const w=Grow.wishes().map(w=>w.k+' '+w.n+'x'+w.m);
   const b=how==='lazy'?[0,0]:buy();
   if(how!=='lazy'&&!S.job&&power()){S.job={...S.off[0],done:0}}
-  log.push(`day ${s.n}: ${c.ok||0}/${s.list.length} ${'*'.repeat(s.stars)} until ${540+s.t>0?String(9+Math.floor(s.t/60))+':'+String(s.t%60).padStart(2,'0'):''} | pay ${s.pay+s.all} tower ${s.tower} | bought ${b[0]} for ${b[1]}, left ${S.cash} | floors ${S.open.join(',')} stars ${S.open.map(f=>Grow.stars(f)).join('')} | ${w.join('; ')}`)}
+  log.push(`day ${s.n}${s.sp?' '+s.sp:''}: ${c.ok||0}/${s.list.length} ${'*'.repeat(s.stars)} until ${540+s.t>0?String(9+Math.floor(s.t/60))+':'+String(s.t%60).padStart(2,'0'):''} | pay ${s.pay+s.all} tower ${s.tower} | bought ${b[0]} for ${b[1]}, left ${S.cash} | floors ${S.open.join(',')} stars ${S.open.map(f=>Grow.stars(f)).join('')} | ${w.join('; ')}`)}
  return [log,bad]}"""
 
 with sync_playwright() as p:

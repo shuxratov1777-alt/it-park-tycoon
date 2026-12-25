@@ -190,7 +190,6 @@ Income of the tower|Bino daromadi|Доход башни
 Next star, floor {0}|Keyingi yulduz, {0}-qavat|Следующая звезда, этаж {0}
 All founders of this day|Shu kungi barcha ta’sischilar|Все основатели этого дня
 I can wait a little.|Biroz kuta olaman.|Я могу немного подождать.
-The green sofas are comfortable.|Yashil divanlar qulay ekan.|Зелёные диваны удобные.
 What a tall tower!|Qanday baland bino!|Какая высокая башня!
 The tea here is good.|Choyi yaxshi ekan.|Чай здесь хороший.
 I hope they can help me.|Yordam berishadi degan umiddaman.|Надеюсь, мне помогут.
@@ -292,13 +291,105 @@ People rest and talk, reputation every day|Odamlar dam oladi va suhbatlashadi, h
 +14 a day, floor earns 6% more|kuniga +14, qavat 6% ko‘p daromad qiladi|+14 в день, этаж приносит на 6% больше
 Projects go 20% faster, reputation|Loyihalar 20% tezlashadi, obro‘|Проекты на 20% быстрее, репутация
 +44 a day in rent, needs 10 reputation|ijaradan kuniga +44, 10 obro‘ kerak|+44 в день за аренду, нужно 10 репутации
-Costs 12 a day, big reputation|kuniga 12 sarflanadi, katta obro‘|Стоит 12 в день, много репутации`;
+Costs 12 a day, big reputation|kuniga 12 sarflanadi, katta obro‘|Стоит 12 в день, много репутации
+Host|Mezbon|Администратор
+Guide|Yo‘lboshchi|Проводник
+Document expert|Hujjatlar bo‘yicha mutaxassis|Специалист по документам
+Partner manager|Hamkorlar bilan ishlash menejeri|Менеджер по партнёрам
+Adviser|Maslahatchi|Консультант
+Tea master|Choy ustasi|Чайный мастер
+I know a joke for every founder.|Har bir ta’sischi uchun hazilim bor.|У меня есть шутка для каждого основателя.
+I can find every door with closed eyes.|Har bir eshikni ko‘zim yumuq topaman.|Я найду любую дверь с закрытыми глазами.
+A clean form saves an hour.|Toza to‘ldirilgan hujjat bir soatni tejaydi.|Чисто заполненный документ экономит час.
+Every good answer is good business.|Har bir yaxshi javob – yaxshi biznes.|Каждый хороший ответ – это хороший бизнес.
+Once a day she shows the right door.|Kuniga bir marta to‘g‘ri eshikni ko‘rsatadi.|Раз в день показывает верную дверь.
+I have read every regulation twice.|Har bir nizomni ikki martadan o‘qiganman.|Я прочитала каждое положение дважды.
+Once a day he brings tea: everybody waits {0} minutes longer.|Kuniga bir marta choy keltiradi: hamma {0} daqiqa ko‘proq kutadi.|Раз в день приносит чай: все ждут на {0} минут дольше.
+First tea, then questions.|Avval choy, keyin savollar.|Сначала чай, потом вопросы.
+{0} works with you now|{0} endi siz bilan ishlaydi|{0} теперь работает с вами
+Lift repair|Lift ta’mirda|Ремонт лифта
+Every trip to another floor takes 10 minutes more.|Boshqa qavatga har bir borish 10 daqiqa ko‘proq vaqt oladi.|Каждая поездка на другой этаж занимает на 10 минут больше.
+Foreign delegation|Xorijiy delegatsiya|Иностранная делегация
+Guests arrive at 11:00 and leave at 13:00. Show them the tower in time: {0} minutes, +{1} credits and +{2} reputation.|Mehmonlar 11:00 da keladi va 13:00 da ketadi. Ularga binoni vaqtida ko‘rsating: {0} daqiqa, +{1} kredit va +{2} obro‘.|Гости приезжают в 11:00 и уезжают в 13:00. Успейте показать им башню: {0} минут, +{1} кредитов и +{2} репутации.
+Demo day|Demo kun|Демо-день
+Investors watch. The right first door pays double, a wrong first door pays nothing.|Investorlar kuzatmoqda. Birinchi eshik to‘g‘ri bo‘lsa, ikki baravar to‘lanadi, noto‘g‘ri bo‘lsa, hech narsa to‘lanmaydi.|Инвесторы наблюдают. Если первая дверь верная, оплата двойная, если нет – оплаты не будет.
+Hackathon night|Xakaton kechasi|Ночь хакатона
+The tower is open until 20:00 and three more founders come.|Bino 20:00 gacha ochiq va yana uchta ta’sischi keladi.|Башня открыта до 20:00, и придут ещё три основателя.
+Special day|Maxsus kun|Особый день
+Two stars or more today: +{0} credits.|Bugun ikki yoki undan ko‘p yulduz olsangiz: +{0} kredit.|Две звезды или больше сегодня: +{0} кредитов.
+Who works with you today?|Bugun siz bilan kim ishlaydi?|Кто работает с вами сегодня?
+Hire a colleague|Hamkasb yollash|Нанять коллегу
+Each colleague has one skill. {0} of them can work with you on one day.|Har bir hamkasbning bitta mahorati bor. Bir kunda siz bilan {0} tasi ishlashi mumkin.|У каждого коллеги есть одно умение. В один день с вами могут работать: {0}.
+Open the doors|Eshiklarni ochish|Открыть двери
+We would like to see the tower.|Binoni ko‘rmoqchi edik.|Мы хотели бы посмотреть башню.
+Has a desk|Ish joyi bor|Есть рабочее место
+First team|Birinchi jamoa|Первая команда
+Growing company|O‘sayotgan kompaniya|Растущая компания
+Strong company|Kuchli kompaniya|Сильная компания
+We are a strong company now. Thank you!|Endi biz kuchli kompaniyamiz. Rahmat!|Теперь мы сильная компания. Спасибо!
+I have a bigger question. See you on the next work day!|Kattaroq savolim bor. Keyingi ish kunida ko‘rishamiz!|У меня вопрос посерьёзнее. До встречи в следующий рабочий день!
+We are growing. We need more desks soon!|Biz o‘syapmiz. Tez orada ko‘proq stol kerak bo‘ladi!|Мы растём. Скоро понадобится больше столов!
+I work here now. It started with your answer.|Endi shu yerda ishlayman. Hammasi sizning javobingizdan boshlandi.|Теперь я работаю здесь. Всё началось с вашего ответа.
+{0} goes on|{0} davom etadi|{0}: движение вперёд
+What do you advise?|Nima maslahat berasiz?|Что вы посоветуете?
+Ask {0} to wait|{0} kutib tursin|{0}: попросить подождать
+Pays {0} credits a day|Kuniga {0} kredit to‘laydi|Платит {0} кредитов в день
+Comes on the next work day|Keyingi ish kunida keladi|Придёт в следующий рабочий день
+Comes back later with a bigger question|Keyinroq kattaroq savol bilan qaytadi|Вернётся позже с вопросом посерьёзнее
+Companies in the tower|Binodagi kompaniyalar|Компании в башне
+Everything is open now. Look around!|Endi hammasi ochiq. Aylanib ko‘ring!|Теперь открыто всё. Осмотритесь!
+Ask {0} one of the two questions.|{0} uchun ikki savoldan birini bering.|Задайте один из двух вопросов: {0} ответит.
+Now choose: A, B or C.|Endi tanlang: A, B yoki C.|Теперь выберите: A, B или C.
+Walk with {0} to the door.|{0} bilan eshikkacha boring.|{0} идёт с вами к двери.
+This did not help. Try the next way.|Bu yordam bermadi. Boshqa yo‘lni sinang.|Это не помогло. Попробуйте другой путь.
+Read the three steps.|Uchta qadamni o‘qing.|Прочитайте три шага.
+Answer the quick check.|Tezkor savolga javob bering.|Ответьте на короткий вопрос.
+Choose a room and press the green button.|Xonani tanlang va yashil tugmani bosing.|Выберите комнату и нажмите зелёную кнопку.
+Well done! Now make the tower bigger: open one room.|Barakalla! Endi binoni kengaytiring: bitta xona oching.|Отлично! Теперь расширьте башню: откройте одну комнату.
+Your room is open. Now help the founders in the lobby.|Xonangiz ochildi. Endi kutish zalidagi ta’sischilarga yordam bering.|Комната открыта. Теперь помогите основателям в холле.
+Choose who goes first. The green line shows how long they can wait.|Kim birinchi kirishini tanlang. Yashil chiziq ular qancha kuta olishini ko‘rsatadi.|Выберите, кто пойдёт первым. Зелёная полоса показывает, сколько они могут ждать.
+Every question and every door takes time.|Har bir savol va har bir eshik vaqt oladi.|Каждый вопрос и каждая дверь занимают время.
+Open a room|Xona ochish|Открыть комнату
+Help the first founder|Birinchi ta’sischiga yordam bering|Помогите первому основателю
+The first work day|Birinchi ish kuni|Первый рабочий день
+Show everything|Hammasini ko‘rsatish|Показать всё
+Picture of my tower|Binomning rasmi|Картинка моей башни
+Legendary park|Afsonaviy park|Легендарный парк
+Leading park|Yetakchi park|Ведущий парк
+Growing park|O‘sayotgan park|Растущий парк
+Good start|Yaxshi boshlanish|Хорошее начало
+different cases solved|turli masala hal qilindi|разных задач решено
+companies in the tower|binodagi kompaniyalar|компаний в башне
+floor stars|qavat yulduzlari|звёзд этажей
+work days|ish kunlari|рабочих дней
+My tower in IT-Park Tycoon|IT-Park Tycoon o‘yinidagi binom|Моя башня в IT-Park Tycoon
+The tower at night with your founders in front of it|Tungi bino va uning oldida ta’sischilaringiz|Башня ночью, перед ней ваши основатели
+Day {0}|{0}-kun|День {0}
+You opened every room on five floors. The founders you helped came to say thank you.|Beshta qavatdagi barcha xonalarni ochdingiz. Siz yordam bergan ta’sischilar rahmat aytgani keldi.|Вы открыли все комнаты на пяти этажах. Основатели, которым вы помогли, пришли сказать спасибо.
+Your floors shine green. The founders you helped stand in front.|Qavatlaringiz yashil nur sochmoqda. Oldinda siz yordam bergan ta’sischilar turibdi.|Ваши этажи светятся зелёным. Впереди стоят основатели, которым вы помогли.
+{0} of 15 floor stars|15 qavat yulduzidan {0} tasi|{0} из 15 звёзд этажей
+Save the picture|Rasmni saqlash|Сохранить картинку
+Share|Ulashish|Поделиться
+Keep playing|O‘yinni davom ettirish|Играть дальше
+The picture is in your downloads.|Rasm yuklanmalar papkasida.|Картинка в папке загрузок.
+This browser could not save the picture. Take a screenshot instead.|Brauzer rasmni saqlay olmadi. Ekran suratini oling.|Браузер не смог сохранить картинку. Сделайте снимок экрана.
+The delegation left without a tour: −{0} reputation.|Delegatsiya binoni ko‘rmay ketdi: −{0} obro‘.|Делегация уехала без экскурсии: −{0} репутации.
+The delegation liked the tower: +{0} credits, +{1} reputation.|Delegatsiyaga bino yoqdi: +{0} kredit, +{1} obro‘.|Делегации понравилась башня: +{0} кредитов, +{1} репутации.
+Show the tower to the delegation: {0} minutes|Delegatsiyaga binoni ko‘rsatish: {0} daqiqa|Показать башню делегации: {0} минут
+The right door: {0}, floor {1}.|To‘g‘ri eshik: {0}, {1}-qavat.|Верная дверь: {0}, этаж {1}.
+Ask {0} for the right door|To‘g‘ri eshikni so‘rash: {0}|Спросить верную дверь: {0}
+Tea for everybody: +{0} minutes.|Hammaga choy: +{0} daqiqa.|Чай для всех: +{0} минут.
+{0} brings tea: +{1} minutes for everybody|{0} choy keltiradi: hammaga +{1} daqiqa|{0} приносит чай: +{1} минут для всех
+The company grows|Kompaniya o‘smoqda|Компания растёт
+{0} · a bigger question|{0} · kattaroq savol|{0} · вопрос посерьёзнее
+The green chairs are comfortable.|Yashil kreslolar juda qulay.|Зелёные кресла удобные.`;
 const UI_MAP = new Map(UI_ROWS.split('\n').map((l) => l.split('|')).map((r) => [r[0], r]));
 const tl = (en, ...v) => ((LANG && UI_MAP.has(en) && byLang(UI_MAP.get(en))) || en).replace(/\{(\d)\}/g, (_, k) => v[k]);
 const STAFF_RU = {
   Madina: 'Мадина', Laylo: 'Лайло', Kamol: 'Камол', Timur: 'Тимур', Malika: 'Малика', Sardor: 'Сардор',
   Umida: 'Умида', Aziz: 'Азиз', Gulnoza: 'Гульноза', Boris: 'Борис', Nargiza: 'Наргиза', Sherzod: 'Шерзод', Maya: 'Майя', Amir: 'Амир',
   Nila: 'Нила', Farrukh: 'Фаррух', Zarina: 'Зарина', Sanjar: 'Санжар', Nilufar: 'Нилуфар', Anvar: 'Анвар', Saida: 'Саида', Otabek: 'Отабек', Rano: 'Рано',
+  Feruza: 'Феруза', Jahongir: 'Жахонгир', Zuhra: 'Зухра', Murod: 'Мурод', Kamila: 'Камила', Ravshan: 'Равшан',
 };
 const who = (n) => (LANG === 3 ? cyr(n) : (LANG === 2 && STAFF_RU[n]) || n);
 const CH_ROWS = `Chapter 1: First resident|1-bob: Birinchi rezident|Глава 1: Первый резидент|Yetti ta’sischiga ro‘yxatdan o‘tish, ma’lumotlar va hisobotlarda yordam berdingiz.|Вы помогли семи основателям с регистрацией, данными и отчётами.

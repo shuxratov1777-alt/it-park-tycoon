@@ -6,13 +6,17 @@ URL = (Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 PLAY = """async(how)=>{const out=[],click=q=>{const b=document.querySelector(q);if(!b)return false;b.click();return true};
  const sit=()=>S.story,run=n=>{for(let k=0;k<n;k++){walk(1/30);storyTick(1/30,1/30)}};
  for(let day=0;day<8;day++){
-  click('[data-day=open]');run(500);
+  click('[data-day=open]');
+  if(S.story.ph==='daystart'){const h=document.querySelector('[data-hire]:not(:disabled)');if(h&&how==='good')h.click();if(!click('[data-day=doors]'))out.push(['no morning',day])}
+  run(500);
   if(!Day.board())out.push(['no board',day,S.story.ph]);
   let guard=0;
   while(S.story.ph==='day'&&guard++<60){
    const guests=[...document.querySelectorAll('.guest')];
    if(how!=='idle'&&guests.length){
-    guests[how==='good'?0:guests.length-1].click();run(200);
+    guests[how==='good'?0:guests.length-1].click();
+    if(S.story.ph==='dayvisit'){if(!click('[data-visit]:not(:disabled)'))out.push(['no choice',day]);if(!S.story.told)out.push(['no result',day]);click('[data-day=lobby]');run(120);continue}
+    run(200);
     let g2=0;
     while(!/^day/.test(S.story.ph)&&g2++<40){
      const s=sit(),best=SIT[s.i].a.findIndex(a=>a.st===3);
@@ -29,7 +33,7 @@ PLAY = """async(how)=>{const out=[],click=q=>{const b=document.querySelector(q);
    if(S.story.ph==='day'&&w!==m)out.push(['people',day,w,m]);
   }
   const c={};S.shift.list.forEach(v=>c[v.st]=(c[v.st]||0)+1);
-  out.push({day:S.shift.n,time:S.shift.t,stars:S.shift.stars,pay:S.shift.pay+S.shift.all,...c});
+  out.push({day:S.shift.n,sp:S.shift.sp,visits:S.shift.list.filter(v=>v.home).length,time:S.shift.t,stars:S.shift.stars,pay:S.shift.pay+S.shift.all,...c});
   if(S.story.ph!=='dayend')out.push(['not ended',S.story.ph]);
  }
  return out}"""
@@ -41,13 +45,14 @@ with sync_playwright() as p:
         g.set_default_timeout(400000)
         g.on('pageerror', lambda e: print('PAGE ERROR', e))
         g.goto(URL); g.wait_for_timeout(800)
-        before = g.evaluate("()=>{S.story.stars=[2];S.story.i=1;after();return S.story.i}")
+        before = g.evaluate("()=>{Guide.finish(true);S.story.stars=[2];S.story.i=1;after();return S.story.i}")
         print(how)
         for r in g.evaluate(PLAY, how): print('  ', r)
         g.click('#tstory')
         print('   story kept:', g.evaluate("[S.story.ph,S.story.i,S.story.stars[0]]"), 'tab', g.evaluate("document.querySelector('#tstory').getAttribute('aria-selected')"))
         # leave and come back in the middle of a day, with a reload and another language
         g.click('#tday'); g.wait_for_timeout(300)
+        g.evaluate("()=>{Day.doors();S.shift.list=S.shift.list.filter(v=>!v.home);after()}")
         g.locator('.guest').first.click()
         g.evaluate("()=>{ask(0)}")
         t = g.evaluate("S.shift.t"); i = g.evaluate("S.story.i")

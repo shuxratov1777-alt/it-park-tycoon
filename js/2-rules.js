@@ -36,6 +36,7 @@ const fresh = () => ({
   off: null,
   won: false,
   v7: 1,
+  intro: 1, // a new player starts with one thing at a time, see js/start.js
 });
 let S,
   sel = 1,
@@ -104,6 +105,7 @@ function build(t) {
   rooms(S.floor)[sel] = { t, l: 1 };
   toast(tl('{0} is open', nameOf(S.floor, sel) || TYPES[t].n));
   if (/dev|biz|lab|office/.test(t)) offers();
+  Guide.did('room');
   after();
 }
 function upgrade() {
@@ -114,6 +116,7 @@ function upgrade() {
   r.l++;
   if (/dev|biz|lab|office/.test(r.t)) offers();
   toast(tl('{0} is now level {1}', nameOf(S.floor, sel) || TYPES[r.t].n, r.l));
+  Guide.did('room');
   after();
 }
 function clearRoom() {
@@ -145,8 +148,10 @@ function after() {
   if (!S.won && ORDER.every((f) => S.open.includes(f) && FLOORS[f].rooms.every((_, i) => rooms(f)[i]))) {
     S.won = true;
     toast(tl('Every room is running. You built the whole park!'));
+    Finale.soon();
   }
   Grow.check();
+  Guide.check();
   panel();
   hud();
   save();
@@ -177,6 +182,7 @@ function newDay() {
 }
 // ---- panels
 function hud() {
+  Guide.paint();
   $('cash').textContent = fmt(S.cash);
   $('inc').textContent = (income() < 0 ? '−' : '+') + fmt(Math.abs(income()));
   $('rep').textContent = fmt(S.rep);
@@ -230,9 +236,10 @@ function panel() {
                 .join(''))) +
     '</div>';
   jobPanel();
-  put($('goal'), Grow.goalPanel(S.floor));
+  put($('homes'), Homes.list());
+  put($('goal'), Grow.goalPanel(S.floor) + (S.days?.n ? `<button class="txt" data-finale="1">${tl('Picture of my tower')}</button>` : ''));
   const running = S.shift && !S.shift.over;
-  put($('asks'), (running ? '' : Grow.wishList()) + `<button class="go" data-day="open">${tl(running ? 'Back to work day {0}' : 'Start work day {0}', running ? S.shift.n : (S.days?.n || 0) + 1)}</button>`);
+  put($('asks'), (running ? '' : Grow.wishList()) + `<button class="go" data-day="open">${tl(running ? 'Back to work day {0}' : 'Start work day {0}', running ? S.shift.n : (S.days?.n || 0) + 1)}</button>` + (running ? '' : ((k) => (k ? `<p class="note">${tl('Special day')}: ${Team.name(k)}</p>` : ''))(Team.special((S.days?.n || 0) + 1))));
 }
 function jobPanel() {
   const p = power();

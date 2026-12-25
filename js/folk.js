@@ -496,7 +496,20 @@ const Folk=Q=>{
  }
  // Solve the two leg segments from ankle targets. During stance the foot
  // travels backwards in body space by the amount the walker advances.
- // pose: 'cheer' arms up, 'cross' arms folded, 'low' head down.
+ // pose: 'cheer' arms up, 'cross' arms folded, 'low' head down, 'phone', 'watch', 'hands' (hands together),
+ // 'sit', 'sitphone', 'sitwatch' (the chair is part of the figure).
+ function chair(o){
+  if(o.chair)return o.chair;
+  const c=o.chair=group(o.root),box=(w,h,d,x,y,z,k)=>{const m=put(c,new Q.BoxGeometry(w,h,d),new Q.MeshStandardMaterial({color:k,roughness:.85}));m.position.set(x,y,z)};
+  box(.62,.17,.56,0,.36,-.06,'#86a83a');box(.62,.42,.13,0,.62,-.36,'#7d9e34');
+  for(const s of [-1,1]){box(.1,.36,.6,s*.33,.42,-.08,'#769631');box(.05,.2,.05,s*.27,.13,.16,'#8a6a45');box(.05,.2,.05,s*.27,.13,-.33,'#8a6a45')}
+  return c
+ }
+ function phone(o){
+  if(o.phone)return o.phone;
+  const m=o.phone=put(o.arms[1].elbow,new Q.BoxGeometry(.068,.135,.012),new Q.MeshStandardMaterial({color:'#20262b',roughness:.35}));
+  m.position.set(0,-.30,.045);m.rotation.x=-.35;return m
+ }
  function gait(o,dt,walking,talk=false,pose=''){
   const k=o.phase+=dt*1.49,scale=o.root.scale.x,pace=(o.speed||0)/scale;
   o.weight+=clamp((walking?1:0)-o.weight,-dt*4.2,dt*4.2);
@@ -530,12 +543,25 @@ const Folk=Q=>{
    elbow.rotation.x=-.195-w*(.18-.14*s*Math.cos(angle))-(talk&&s===1?.66+.34*Math.sin(k*1.7):0)
   }
   o.act+=clamp((pose&&!walking?1:0)-o.act,-dt*4,dt*4);if(pose)o.pose=pose;
+  const sit=/^sit/.test(o.pose)&&o.act>0,call=/phone$/.test(o.pose)&&o.act>.35;
+  if(sit||o.chair)chair(o).visible=sit&&o.act>.25;
+  if(call||o.phone)phone(o).visible=call;
   if(o.act>0){
    const q=o.act*o.act*(3-2*o.act),to=(p,x,y,z)=>{p.rotation.x=mix(p.rotation.x,x,q);p.rotation.y=mix(0,y,q);p.rotation.z=mix(p.userData.z||0,z,q)};
    for(const {a,elbow,s} of o.arms){
     if(o.pose==='cheer'){to(a,-2.62+.16*Math.sin(k*7),0,s*.34);to(elbow,-.42,0,0)}
     else if(o.pose==='cross'){to(a,-.62,-s*.52,s*.12);to(elbow,-1.62,0,-s*.62)}
     else if(o.pose==='low'){to(a,.06,0,s*.05);to(elbow,-.12,0,0)}
+    else if(/phone$/.test(o.pose)&&s===1){to(a,-.62+.02*Math.sin(k*2),-.32,.03);to(elbow,-1.5,0,-.18)}
+    else if(/watch$/.test(o.pose)&&s===-1){to(a,-.78,.5,-.1);to(elbow,-1.42,0,.35)}
+    else if(o.pose==='hands'){to(a,-.36,-s*.42,s*.05);to(elbow,-.92,0,-s*.42)}
+    else if(sit){to(a,-.42,0,s*.1);to(elbow,-.72,0,-s*.16)}
+   }
+   if(/phone$/.test(o.pose)){o.head.rotation.x+=q*.34;o.head.rotation.y-=q*.12}
+   if(/watch$/.test(o.pose)){const look=.5+.5*Math.sin(k*.9);o.head.rotation.x+=q*.36*look;o.head.rotation.y+=q*.28*look}
+   if(sit){
+    o.body.position.y=mix(o.body.position.y,-.43,q);o.body.position.z=-.1*q;
+    for(const {leg,knee,foot,s} of o.legs){leg.rotation.x=mix(leg.rotation.x,-1.46+(s>0?.05*Math.sin(k*2.6):0),q);knee.rotation.x=mix(knee.rotation.x,1.42,q);foot.rotation.x=mix(foot.rotation.x,.04,q)}
    }
    if(o.pose==='cheer')o.body.position.y+=q*.055*Math.abs(Math.sin(k*4.4));
    if(o.pose==='cross')o.head.rotation.y+=q*.2*Math.sin(k*5.2);
@@ -559,11 +585,13 @@ const Crew=(()=>{
   if(studio)return studio;
   const Q=THREE,engine=new Q.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),scene=new Q.Scene();
   engine.setSize(SW,SH,false);
-  scene.add(new Q.HemisphereLight(0xfff9ee,0xcabfb6,1.7));
-  const sun=new Q.DirectionalLight(0xffedd2,1.7);sun.position.set(2,3,4);scene.add(sun);
+  const sky=new Q.HemisphereLight(0xfff9ee,0xcabfb6,1.7);scene.add(sky);
+  const sun=new Q.DirectionalLight(0xffedd2,1.7);scene.add(sun);
+  // on the map the light comes from the left like in the floor pictures, for a portrait from the front
+  const light=(onMap)=>{sky.intensity=onMap?1.05:1.7;sun.intensity=onMap?2.7:1.7;onMap?sun.position.set(-4,4.2,2.6):sun.position.set(2,3,4)};light(false);
   // The map is drawn from 30 degrees above; 2.52 m of height fill the picture, the feet stand at 80.7 percent.
   const map=new Q.OrthographicCamera(-.756,.756,2.034,-.486,.1,20);map.position.set(0,5,8.66);map.lookAt(0,0,0);
-  return studio={engine,scene,map,face:new Q.PerspectiveCamera(19,1,.1,9)}
+  return studio={engine,scene,map,light,face:new Q.PerspectiveCamera(19,1,.1,9)}
  }
  // A portrait picture, made once. Returns '' where WebGL is not available.
  function photo(f,room){
@@ -574,8 +602,8 @@ const Crew=(()=>{
   if(broken)return '';
   const key=id+kind;
   if(shots[key]===undefined)try{
-   const {engine,scene,face}=stage(),o=people().human(id,female,kind,style),top=1.6*o.root.scale.x;
-   o.feel('happy');o.root.rotation.y=-.22;scene.add(o.root);
+   const {engine,scene,face,light}=stage(),o=people().human(id,female,kind,style),top=1.6*o.root.scale.x;
+   light(false);o.feel('happy');o.root.rotation.y=-.22;scene.add(o.root);
    face.position.set(0,top+.03,1.5);face.lookAt(0,top-.01,0);
    engine.setViewport(0,0,SW,SW);engine.clear();engine.render(scene,face);engine.setViewport(0,0,SW,SH);scene.remove(o.root);
    const c=document.createElement('canvas');c.width=c.height=SW;c.getContext('2d').drawImage(engine.domElement,0,SH-SW,SW,SW,0,0,SW,SW);
@@ -589,15 +617,15 @@ const Crew=(()=>{
   if(broken||frames>12&&cost/frames>22)return null;
   const t0=performance.now();
   try{
-   const {engine,scene,map}=stage(),key=id+kind;
+   const {engine,scene,map,light}=stage(),key=id+kind;
    if(!cast.has(key)){
-    if(cast.size>9){const old=cast.keys().next().value;cast.delete(old)}
+    if(cast.size>18){const old=cast.keys().next().value;cast.delete(old)}
     cast.set(key,{o:people().human(id,female,kind),t:t0,yaw})
    }
    const c=cast.get(key),o=c.o,dt=Math.min(.1,(t0-c.t)/1000);c.t=t0;
    c.yaw+=Math.atan2(Math.sin(yaw-c.yaw),Math.cos(yaw-c.yaw))*Math.min(1,dt*9);
    o.speed=1.8;o.feel(mood);people().gait(o,dt,walking,talk,pose);o.root.rotation.y=c.yaw;
-   scene.add(o.root);engine.render(scene,map);scene.remove(o.root);
+   light(true);scene.add(o.root);engine.render(scene,map);scene.remove(o.root);
    if(frames++>2)cost+=performance.now()-t0;else cost=0;
    return engine.domElement
   }catch{broken=true;return null}

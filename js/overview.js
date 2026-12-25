@@ -40,10 +40,11 @@ const Overview=(()=>{
  // behind the doors of a lift
  const hidden=w=>w.mode==='ride'||w.mode==='leave'||!!w.lift&&(w.lift.side<0?w.x<=5.45:w.x>=6.75);
  function person(w){
-  if(!sheet.naturalWidth||hidden(w)||w.mode==='stay'&&w!==actor)return;
+  if(!sheet.naturalWidth||hidden(w)||w.mode==='stay'&&w!==actor&&w.home==null)return;
   const [x,y]=P(w.x,w.y,w.z||0),main=w===actor;
   // Whoever stands and tells us something looks at the player; in a talk at the door both face each other.
   let {sx=0,sy=0}=w;
+  if(!main&&!w.mv&&w.home!=null){sx=.45;sy=.9}
   if(main&&!w.mv){
    const ph=S.story.ph;
    if(ph==='ask'||w.out||!w.door){sx=0;sy=1}else if(w.work)[sx,sy]=w.door.face
@@ -68,10 +69,12 @@ const Overview=(()=>{
    g.beginPath();g.ellipse(x,y,T*.27,T*.125,0,0,Math.PI*2);
    g.fillStyle='#bade7750';g.fill();g.strokeStyle='#efffd2';g.lineWidth=1.4;g.stroke()
   }
-  const live=main||w.guide?Crew.figure(pose(w,Math.atan2(sx,sy))):w.q!=null?waiter(w,Math.atan2(sx,sy)):null;
+  const live=main||w.guide?Crew.figure(pose(w,Math.atan2(sx,sy))):w.q!=null||w.look?waiter(w,Math.atan2(sx,sy)):null;
   if(live){
-   g.beginPath();g.ellipse(x,y,T*.2,T*.09,0,0,Math.PI*2);g.fillStyle='#0b151a66';g.fill();
-   g.drawImage(live,x-h*.3,y-h*.807,h*.6,h)
+   // the light comes from the windows on the left, so the shadow falls to the right
+   g.beginPath();g.ellipse(x,y,T*.16,T*.075,0,0,Math.PI*2);g.fillStyle='#0b151a70';g.fill();
+   g.beginPath();g.ellipse(x+T*.2,y+T*.05,T*.32,T*.085,.22,0,Math.PI*2);g.fillStyle='#0b151a38';g.fill();
+   const b=h*1.08;g.drawImage(live,x-b*.3,y-b*.807,b*.6,b)
   }else g.drawImage(sheet,frame*96,(variant*8+angle)*160,96,160,x-h*.3,y-h*.807,h*.6,h);
   g.restore()
  }
@@ -79,7 +82,8 @@ const Overview=(()=>{
  function waiter(w,yaw){
   const now=performance.now();
   if(!w.snap||now-w.snapAt>(w.mv?40:150)){
-   const m=Day.feeling(w),live=Crew.figure({id:SIT[w.q].h,female:lookOf(SIT[w.q].h).long,kind:'case',yaw,walking:!!w.mv,talk:false,mood:m,pose:m==='cross'?'cross':''});
+   const k=w.look||{id:SIT[w.q].h,w:lookOf(SIT[w.q].h).long,kind:'case'},m=w.look?(w.mate!=null?'happy':'calm'):Day.feeling(w);
+   const live=Crew.figure({id:k.id,female:k.w,kind:k.kind,yaw,walking:!!w.mv,talk:Grow.thinking()===w,mood:m,pose:Day.pose(w)});
    if(!live)return null;
    w.snap??=document.createElement('canvas');w.snapAt=now;
    if(w.snap.width!==live.width||w.snap.height!==live.height){w.snap.width=live.width;w.snap.height=live.height}
@@ -184,7 +188,7 @@ const Overview=(()=>{
    const [x,y,w,d]=F.rooms[f.i]||[0,0,0,0];label(P(x+w/2,y+d/2,1+f.a),f.t,true)
   }
   const fs=W<540?11:13;
-  doorPlate(tale);Day.draw();storyDraw(F,fs);Grow.draw();curtain();return true
+  doorPlate(tale);Day.draw();Homes.draw();storyDraw(F,fs);Grow.draw();curtain();return true
  }
  function pinAt(e){
   const b=cv.getBoundingClientRect();

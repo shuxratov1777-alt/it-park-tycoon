@@ -261,6 +261,7 @@ function storyPanel() {
   if (s.ph === 'ask')
     body =
       back +
+      Day.tip() +
       `<div><h2>${tl('Interview {0}', q.n)} · ${s.asked.length}/2</h2>${s.said != null ? `<p class="was">“${q.q}”</p>` : ''}<div class="clues">${CLUE[s.i].map(([a, b], k) => (s.asked.includes(k) ? `<p class="clue"><b>${a}</b> ${b}</p>` : `<button class="clue" data-clue="${k}">${a}</button>`)).join('')}</div></div><div><h2>${tl('Choose a next step')}</h2>${answers(q)}</div>` +
       (s.i === 0
         ? `<p class="note">${tl('Fictional cases based on IT-Park materials. This is not legal advice.')}</p>`

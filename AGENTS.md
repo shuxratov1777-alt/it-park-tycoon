@@ -10,7 +10,7 @@ IT-Park Tycoon is a browser game set in the real IT-Park tower in Tashkent. Foun
 ## After you change something
 1. Open `tools/check.html`. It must say that all questions are complete.
 2. If Python and Playwright are available, run `python tools/test_game.py`. `problems` must be empty.
-3. After a change of text run `python tools/test_languages.py`, after a change of the work day `python tools/test_day.py`. Both must report no problems.
+3. After a change of text run `python tools/test_languages.py`, after a change of the work day `python tools/test_day.py` and `python tools/test_start.py`. All must report no problems.
 4. Look at the game at 1280 px and at 390 px wide.
 5. Add one line to `CHANGES.md`: date, who, files, what.
 
@@ -18,7 +18,7 @@ IT-Park Tycoon is a browser game set in the real IT-Park tower in Tashkent. Foun
 - Plain HTML, CSS and JavaScript. No framework, no build step. It must work with a double-click, so do not use ES modules, `fetch` of local files or npm packages.
 - The scripts load in the order written in `index.html` and share one global scope. Do not declare the same name twice.
 - `S` is the saved state (`localStorage` key `itpark-tycoon-1`). `S.story` is the current case. If you change its shape, raise `v` in `freshStory()` and convert old saves in `start()`.
-- Phases of a case, `S.story.ph`: `ask` > `go` > `sent` (wrong door or wrong advice) > `go` > `plan` (three steps) > `check` > `result`. Outside a case: `end`, `menu`, and on a work day `day` (the lobby) and `dayend`.
+- Phases of a case, `S.story.ph`: `ask` > `go` > `sent` (wrong door or wrong advice) > `go` > `plan` (three steps) > `check` > `result`. Outside a case: `end`, `menu`, and on a work day `daystart` (the morning), `day` (the lobby), `dayvisit` (a founder with a company) and `dayend`.
 - Drawing is a canvas in isometric view: `P(x, y, z)` gives the screen point, `box()` draws a block, `add(L, x, y, fn)` puts a thing in the drawing order. In `box()` use 6-digit colours (`#ffffff`, not `#fff`).
 
 - The map is drawn by `js/overview.js`: floor pictures from `assets/floor-*.webp`, then people, the name plate of the division and the labels. `js/5-drawing.js` is only the fallback while the pictures load.
@@ -33,6 +33,11 @@ IT-Park Tycoon is a browser game set in the real IT-Park tower in Tashkent. Foun
 - Growth is `Grow` in `js/grow.js`. `Grow.help()` gives what all open rooms do for a work day, `Grow.steps(floor, room)` the minutes of a division, `Grow.wishes()` the open complaints, `Grow.GOALS` the three goals of each floor. Prices and stars of the floors are in `NEED` in `js/1-floors.js`.
 - `Day.pass('ask' | 'right' | 'wrong' | 'miss' | 'done')` moves the clock and notes what cost time. Every number that a player feels must also be written on the screen; do not add hidden rules.
 - After a change of prices, goals, minutes or patience run `python tools/test_grow.py`. The mixed player should lose somebody on the first days, help everybody after building, and open floor 11 around day 10. The lazy player should fall behind from day 4.
+- First steps: `S.intro` is 1, 2 or 3 in a new game and missing later. What each step hides is in `css/studio.css` (`body.g1`, `g2`, `g3`). In tests call `Guide.finish(true)` first.
+- Colleagues and special days are `Team` in `js/team.js`. `Team.add('wait' | 'wrong' | 'steps' | 'pay')` goes into `Grow.help()`; the rooms alone are used to judge complaints. A new colleague needs a name that is not the name of a real employee, a row in `MATES`, in `UI_ROWS` and in `STAFF_RU`.
+- Founders with a company are `Homes` in `js/homes.js`. Their state is `S.park.people`, the same as in Campus. `Park.offer(x)` gives the question and the answers, `Park.decide(i, k)` takes an answer.
+- People who stand on the map have `w.look` or `w.q`; `Day.pose(w)` gives the pose. Poses are in `gait()` in `js/folk.js`: cheer, cross, low, phone, watch, hands, sit, sitphone, sitwatch.
+- `js/finale.js` must not use picture files: a page opened with a double-click may not save a canvas with file pictures on it.
 - `Sound.play('click' | 'bell' | 'door' | 'right' | 'wrong' | 'solved' | 'leave')`.
 
 ## How to add a person

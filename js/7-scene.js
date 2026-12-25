@@ -351,7 +351,7 @@ for (const [t, v] of [
   });
 let last = 0;
 function loop(t) {
-  if ($('academy')?.open || $('walk3d')?.open || $('campus').open || document.getElementById('tour')?.open) { last=t; requestAnimationFrame(loop); return; }
+  if ($('academy')?.open || $('walk3d')?.open || $('finale')?.open || $('campus').open || document.getElementById('tour')?.open) { last=t; requestAnimationFrame(loop); return; }
   const dt = Math.min(0.1, (t - last) / 1000);
   last = t;
   storyTick(dt * Math.max(1, S.speed), dt);

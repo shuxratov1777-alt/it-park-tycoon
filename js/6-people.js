@@ -115,6 +115,7 @@ function makeWalkers() {
     const w = make(n);
     send(w, i ? 10 : 15);
   });
+  Homes.place();
   Day.place();
 }
 function toward(w, x, y, dt, v = 1.1) {
@@ -142,7 +143,7 @@ function walk(dt) {
     w.mv = 0;
     if (w.mode === 'stay') {
       w.ph = 0;
-      if ((w.t -= dt) < 0) send(w, Math.random() < 0.62 ? pick(EXITS) : pick(DESKS.filter((n) => n !== w.n)));
+      if ((w.t -= dt) < 0) send(w, w.home == null && Math.random() < 0.62 ? pick(EXITS) : pick(DESKS.filter((n) => n !== w.n)));
     } else if (w.mode === 'walk') {
       if (!w.path.length) {
         arrive(w);

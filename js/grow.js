@@ -27,8 +27,12 @@ const Grow = (() => {
   });
   const level = (f, i) => (isOpen(f) && S.built[f]?.[i]?.l) || 0,
     fx = (t) => Math.min(FX[t][1], FX[t][0] * sum(all(), t));
-  // ---- 1. rooms help the work day
+  // ---- 1. rooms help the work day; help() adds the colleagues of this day (js/team.js)
   function help() {
+    const h = byRooms();
+    return { ...h, wait: h.wait + Team.add('wait'), wrong: Math.max(5, h.wrong - Team.add('wrong')), pay: h.pay + Team.add('pay') };
+  }
+  function byRooms() {
     return {
       wait: Math.min(80, fx('lounge') + fx('cafe')),
       ask: Math.max(0, 5 - fx('meet')),
@@ -38,7 +42,7 @@ const Grow = (() => {
     };
   }
   const stepsAt = (l) => Math.max(5, MIN[l] - fx('lab')),
-    steps = (f, i) => stepsAt(level(f, i));
+    steps = (f, i) => Math.max(5, stepsAt(level(f, i)) - Team.add('steps'));
   // the lines on the card of a room; l is the level it has or would have
   function about(f, i, t, l) {
     const n = CASES[f + '.' + i], now = level(f, i), out = [];
@@ -49,7 +53,7 @@ const Grow = (() => {
   const card = (f, i, t, l) => { const a = about(f, i, t, l); return a.length ? `<div class="helps"><b>${tl('On a work day')}</b>${a.map((x) => `<span>${x}</span>`).join('')}</div>` : ''; };
   // ---- 2. complaints of the last work day
   // k is 'wait', 'door' or 'slow:floor.room'; n how many founders, m minutes lost, v the value then
-  const valueOf = (k) => (k === 'wait' ? help().wait : k === 'door' ? -help().wrong : level(...k.slice(5).split('.').map(Number)));
+  const valueOf = (k) => (k === 'wait' ? byRooms().wait : k === 'door' ? -byRooms().wrong : level(...k.slice(5).split('.').map(Number)));
   const weight = (w) => w.n * (w.k === 'wait' ? 120 : 30) + w.m; // a founder who left matters most
   function close(low) {
     const team = {};
@@ -161,9 +165,9 @@ const Grow = (() => {
   // ---- 4. thoughts
   let mind = null, turn = 0;
   function guestThought(m, id) {
-    const h = sum(all(), 'lounge'), c = sum(all(), 'cafe'),
+    const c = sum(all(), 'cafe'), h = sum(all(), 'lounge') + c,
       pool = {
-        calm: ['I can wait a little.', h ? 'The green sofas are comfortable.' : 'What a tall tower!', c ? 'The tea here is good.' : 'I hope they can help me.'],
+        calm: ['I can wait a little.', h ? 'The green chairs are comfortable.' : 'What a tall tower!', c ? 'The tea here is good.' : 'I hope they can help me.'],
         unsure: ['How much longer will it take?', h ? 'I have another meeting soon.' : 'There is nowhere to sit.', c ? 'Is it my turn now?' : 'A cup of tea would help.'],
         cross: ['I have waited too long!', 'I am leaving soon!'],
       }[m];
@@ -184,7 +188,7 @@ const Grow = (() => {
   }
   function think(w) {
     if (!w || w === actor || w.guide) return;
-    mind = { w, until: performance.now() + 4500, text: w.q != null ? guestThought(Day.feeling(w), w.q + S.shift.t) : staffThought() };
+    mind = { w, until: performance.now() + 4500, text: w.mate != null ? Team.thought(w) : w.home != null ? Homes.thought(w.home) : w.q != null ? guestThought(Day.feeling(w), w.q + S.shift.t) : staffThought() };
   }
   function draw() {
     if (!mind) return;

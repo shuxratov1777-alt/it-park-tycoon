@@ -12,6 +12,9 @@ The first day has two opening checks, a guided meeting with an optional 3D visit
 
 The daily case follows Tashkent time, stores results in this browser and shares only the date and score through the device share menu or clipboard.
 
+## First steps
+A new player sees one thing at a time: help the first founder, open a room, play the first work day. Then everything opens. The link "Show everything" skips this, for example if you only want Training. Old saves are not changed.
+
 ## Work day
 
 Select **Day** beside Story. Founders come in by lift from 09:00 and wait on floor 5. The bar over each head shows how much patience is left. Choose who goes first in the list, or click the person in the picture. Then the case is played as usual.
@@ -27,6 +30,15 @@ The clock moves only when you do something, so there is always time to read. The
 | A wrong quick check | 5 | |
 
 The Green lounge on floor 6 gives founders 20 more minutes of patience for each level, a kitchen 8. For each helped founder you get 100 credits, 1 more for each point of reputation (up to 300) and more with startup teams and resident offices. If you help everybody, you get 300 more. In the evening the tower also pays its income for three days.
+
+From day 2 a work day starts with the **morning**:
+- **Colleagues.** Hire invented colleagues with one skill each (host, guide, document expert, partner manager, adviser, tea master). Two of them work with you on one day, three after floor 9 is open. The adviser and the tea master have a button that works once a day.
+- **Special days** on day 3, 5, 7, 9 and so on, with one new rule each: lift repair, foreign delegation, demo day, hackathon night. Two stars or more give an extra prize.
+
+**Founders come back.** A founder with a company takes a desk in the tower after the first solved case, walks on the floors and returns on a work day with a bigger question. After three visits it is a strong company that pays rent. The list is in Build, "Companies in the tower". It is the same story as in Campus, so an answer in one place counts in the other.
+
+## The ending
+When every room on five floors is open, the tower is shown at night with your founders in front of it. "Save the picture" makes a PNG to share. The button "Picture of my tower" in Build shows the same picture earlier, after the first work day.
 
 ## How the tower grows
 
@@ -90,6 +102,10 @@ Select **Office view** during story conversations to explore eight real sixth-fl
 | `js/language.js` | Texts of buttons, divisions, chapters and laws, and the rules that make Uzbek Cyrillic | You add a button or a division |
 | `js/text-campus.js` | Uzbek and Russian text of the campus and the 3D walk | You change text in `campus.js` or `walk.js` |
 | `js/day.js` | The work day: how many founders come, when, and their patience | You want the day easier or harder |
+| `js/team.js` | Colleagues, their skills and prices, and the special days | You want another colleague or special day |
+| `js/homes.js` | Founders who have a company in the tower and come back | You want them earlier, later or more often |
+| `js/start.js` | The first steps of a new player | You want another order at the start |
+| `js/finale.js` | The ending and the picture to share | You want other numbers or another scene |
 | `js/grow.js` | What rooms do for a work day, complaints, stars and goals of the floors, thoughts | You want other goals, or stronger or weaker rooms |
 | `js/sound.js` | All tones | You want other sounds |
 | `js/3-questions.js` | Original 28 people, answers, steps, laws and quick checks | You want new or better questions |
@@ -100,6 +116,7 @@ Select **Office view** during story conversations to explore eight real sixth-fl
 | `css/style.css` | Colours, sizes, phone layout | You want a different design |
 | `tools/check.html` | Finds missing parts in the questions | After every change in the questions |
 | `tools/test_languages.py`, `tools/test_day.py` | Check that no English is left, and play whole work days | After a change of text or of the work day |
+| `tools/test_start.py` | Clicks through the first steps, colleagues, special days, visits and the ending | After a change in `js/start.js`, `team.js`, `homes.js` or `finale.js` |
 | `tools/test_grow.py` | Plays many days, builds what founders ask for and prints when floors open | After a change of prices, goals, minutes or patience |
 | `SOURCES.md` | Where each fact comes from | You check or update a fact |
 | `CHANGES.md` | Who changed what | After every change |

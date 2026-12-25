@@ -26,6 +26,7 @@ with sync_playwright() as p:
     g.goto((ROOT / 'index.html').as_uri())
     g.wait_for_timeout(1200)
     g.emulate_media(reduced_motion='reduce')
+    g.evaluate('()=>Guide.finish(true)')
     # 1. every piece of story text is there in every language, and it differs from English
     missing = g.evaluate('''()=>{
       const flat=x=>typeof x==='string'?[x]:Array.isArray(x)?x.flatMap(flat):x&&typeof x==='object'?Object.values(x).flatMap(flat):[x];
@@ -81,6 +82,28 @@ with sync_playwright() as p:
         for k in range(9):
             g.evaluate('Day.pass(45)'); g.evaluate('after()'); look(f'day {k}')
         g.evaluate("()=>{for(let k=0;k<2;k++)document.querySelector('[data-day=end]').click()}"); look('day end')
+        # morning, colleagues, special days, visits of founders, the first steps and the ending
+        g.evaluate("()=>{S.cash=5000;S.crew={own:[],today:[]};S.story.stars=[3,3,3,3,3,3,3,3,3];S.story.stars.forEach((v,i)=>Park.record(i,true));Object.values(S.park.people).forEach((x,k)=>{x.step=Math.min(2,k%3);x.route=k%2;x.funding=k%2;x.staffing='We hired '+'a teacher trainer'+'. The team can now train others.';x.due=0;x.trust=3})}")
+        for n in (3, 5, 7, 9):
+            g.evaluate("n=>{delete S.shift;S.days={n:n-1,seen:[],back:[]};Day.open()}", n); look(f'morning {n}')
+            if n == 3: g.evaluate("()=>{Team.hire(4);Team.hire(5);after()}"); look('team')
+            g.evaluate("()=>Day.doors()"); g.evaluate("()=>{Day.pass(125);after()}"); look(f'special {n}')
+            for k in range(2):
+                if g.evaluate("()=>{const v=S.shift.list.find(v=>v.home&&v.st==='wait');if(v)document.querySelector('[data-call=\"'+v.i+'\"]').click();return !!v}"):
+                    look('visit'); g.evaluate("()=>document.querySelector('[data-visit]:not(:disabled)').click()"); look('visit told'); g.evaluate("()=>Day.lobby()")
+            g.evaluate("()=>{const v=S.shift.list.find(v=>v.st==='wait');if(v)document.querySelector('[data-call=\"'+v.i+'\"]').click();document.querySelector('[data-day=door]')?.click()}"); look('tip')
+            g.evaluate("()=>{if(S.story.ph!=='day')Day.lobby();document.querySelector('[data-day=tour]')?.click();document.querySelector('[data-day=tea]')?.click()}"); look('lobby')
+            g.evaluate("()=>{for(let k=0;k<2;k++)document.querySelector('[data-day=end]')?.click()}"); look(f'end {n}')
+        for k in (1, 2, 3):
+            for ph in ('ask', 'go', 'sent', 'plan', 'check', 'result'):
+                g.evaluate("([k,ph])=>{S.intro=k;Object.assign(S.story,freshStory(),{ph,pick:1,stars:[],got:[1,1,0]});setTab(k===2&&ph==='go'?'build':'story');Guide.paint()}", [k, ph])
+                for w in re.findall(WORDS, g.inner_text('#firstSteps')):
+                    if w not in OK: left.setdefault(w, 'first steps')
+        g.evaluate("()=>{delete S.intro;Guide.paint();S.won=true;Finale.open()}")
+        for line in g.inner_text('#finale').split('\n'):
+            for w in re.findall(WORDS, line):
+                if w not in OK: left.setdefault(line, 'finale')
+        g.evaluate("()=>{Finale.close();S.won=false;Object.assign(S.story,freshStory());S.crew=undefined}")
         # 4. building: every floor, open and locked, and the thoughts of people
         g.evaluate("()=>{S.speed=0;S.cash=1e6;S.rep=900;S.shift.over=true;S.days.low=[{k:'wait',n:2,m:0,v:0},{k:'door',n:2,m:40,v:-35},{k:'slow:5.4',n:1,m:35,v:0},{k:'slow:11.8',n:1,m:35,v:0}];setTab('build')}")
         for f in (5, 6, 9, 10, 11):
