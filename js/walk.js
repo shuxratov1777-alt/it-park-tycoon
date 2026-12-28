@@ -2,13 +2,13 @@
 (()=>{
  const Q=window.THREE,dialog=$('walk3d'),canvas=$('walkCanvas'),ui=$('walkPanel');
  const pi=Math.PI, clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),V=(x,y,z)=>new Q.Vector3(x,y,z);
- let engine,scene,cam,staticRoot,level=6,length,places=[],walls=[],doors=[],people=[],active=null,trip=null,plan=null,goal=null;
+ let pipe,engine,scene,cam,staticRoot,level=6,length,places=[],walls=[],doors=[],people=[],active=null,trip=null,plan=null,goal=null;
  let px=0,pz=2.65,yaw=0,pitch=-.045,last=0,bob=0,frameId=0,drag=null,stick=[0,0],keys={},roster='',page=0;
  const cache=new Map(),mats=new Map(),boxGeo=new Q.BoxGeometry(),ballGeo=new Q.SphereGeometry(1,16,12),tubeGeo=new Q.CylinderGeometry(1,1,1,16);
  const group=(parent,x=0,y=0,z=0)=>{const o=new Q.Group();o.position.set(x,y,z);parent.add(o);return o};
  function material(c){
   if(typeof c!=='string')return c;
-  if(!mats.has(c))mats.set(c,new Q.MeshPhongMaterial({color:c,shininess:18,specular:0x151515}));
+  if(!mats.has(c))mats.set(c,new Q.MeshStandardMaterial({color:c,roughness:.68,metalness:0,envMapIntensity:.55}));
   return mats.get(c)
  }
  function mesh(parent,geo,c,x,y,z,w=1,h=1,d=1){
@@ -41,7 +41,19 @@
    for(let j=0;j<a.length;j+=4){let k=(rand()-.5)*(kind==='carpet'?39:14);a[j]+=k;a[j+1]+=k;a[j+2]+=k}
    c.putImageData(im,0,0)
   });
-  t.repeat.set(rx,ry);return new Q.MeshPhongMaterial({map:t,shininess:kind==='stone'?65:7,specular:kind==='stone'?0x393737:0x0d0d0d})
+  t.repeat.set(rx,ry);
+  const rough={wood:.5,stone:.42,carpet:.96,ceiling:.82}[kind]??.8;
+  const m=new Q.MeshStandardMaterial({map:t,roughness:1,metalness:0,envMapIntensity:kind==='stone'?.6:.45});
+  // Roughness map: polished base with soft smudges and fine scratches, not dirt.
+  m.roughnessMap=tex(256,256,(c,w,h)=>{
+   const g=Math.round(rough*255);c.fillStyle=`rgb(${g},${g},${g})`;c.fillRect(0,0,w,h);
+   let seed=29;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+   for(let i=0;i<70;i++){const x=rand()*w,y=rand()*h,r=8+rand()*30,k=Math.round(Math.min(255,g+18+rand()*26)),gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${k},${k},${k},.55)`);gr.addColorStop(1,`rgba(${k},${k},${k},0)`);c.fillStyle=gr;c.fillRect(x-r,y-r,2*r,2*r)}
+   c.strokeStyle=`rgba(255,255,255,${kind==='stone'?.10:.05})`;c.lineWidth=.6;
+   for(let i=0;i<40;i++){const x=rand()*w,y=rand()*h,a=rand()*pi;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*(6+rand()*24),y+Math.sin(a)*(6+rand()*24));c.stroke()}
+  });
+  m.roughnessMap.colorSpace=Q.NoColorSpace;m.roughnessMap.repeat.set(rx,ry);
+  return m
  }
  // Soft pools of light from the ceiling tracks and bounced daylight by windows.
  // Patterns are laid out in metres (size), so a long wall and a small shelf share one grain.
@@ -82,9 +94,10 @@
  }
  const oak=surface('wood','#cba57d',2,1),tile=surface('stone','#d1cabc',8,5),slab=surface('stone','#c0bbaa',3,3);
  const carpet=surface('carpet','#c4b7a7',7,6),ceiling=surface('ceiling','#27292e',8,2);
- const black='#21252b',white='#f6f5ef',lime='#9dba35',metal=new Q.MeshPhongMaterial({color:0x929798,specular:0x666666,shininess:75});
- const glow=new Q.MeshBasicMaterial({color:0xfffcef}),pane=new Q.MeshPhongMaterial({color:0x90b4bf,transparent:true,opacity:.18,depthWrite:false,shininess:90,specular:0xffffff});
- const frost=new Q.MeshPhongMaterial({color:0xbac8c9,transparent:true,opacity:.68,depthWrite:false});
+ const black='#21252b',white='#f6f5ef',lime='#9dba35',metal=new Q.MeshStandardMaterial({color:0xb9bec0,metalness:.85,roughness:.34,envMapIntensity:1});
+ const screenLime=new Q.MeshBasicMaterial({color:0xa9d94f});
+ const glow=new Q.MeshBasicMaterial({color:0xfffcef}),pane=new Q.MeshStandardMaterial({color:0x90b4bf,transparent:true,opacity:.16,depthWrite:false,roughness:.05,metalness:0,envMapIntensity:1.2});
+ const frost=new Q.MeshStandardMaterial({color:0xbac8c9,transparent:true,opacity:.68,depthWrite:false,roughness:.55,metalness:0});
  for(const [m,size] of [[oak,1.1],[tile,1.2],[slab,2.4],[carpet,1],[ceiling,3.2],[metal,0]])architectural(m,false,size);architectural(pane,true);architectural(frost,true);
  const shadowMat=new Q.MeshBasicMaterial({map:tex(128,128,c=>{let g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#24180cc0');g.addColorStop(.6,'#2c1c0e57');g.addColorStop(1,'#28180d00');c.fillStyle=g;c.fillRect(0,0,128,128)}),transparent:true,depthWrite:false});
  const plane=new Q.PlaneGeometry(1,1);
@@ -456,7 +469,15 @@
    tube(p,'#6494ab',a+w-.56,1.25,b+.55,.188,.47);
    block(p,black,a+w-.56,.7,b+.84,.33,.28,.03);
    chair(cx-.15,cz+1.23,pi,'#267d8a');
-   block(p,black,a+.59,1.24,cz,.45,.51,.4);tube(p,white,a+.77,1.08,cz,.06,.16);
+   // Espresso machine: brushed steel body, two group heads, drip tray, steam wand, cups on the warmer; a grinder beside it.
+   const mx=a+.56;
+   block(p,metal,mx,1.215,cz,.4,.43,.52);block(p,black,mx,1.44,cz,.41,.018,.53);
+   block(p,black,mx+.205,1.33,cz,.012,.16,.47);block(p,screenLime,mx+.213,1.37,cz,.006,.035,.11);
+   for(const k of [-.11,.11]){tube(p,metal,mx+.235,1.205,cz+k,.043,.06);block(p,black,mx+.3,1.17,cz+k,.15,.024,.032);tube(p,white,mx+.255,1.05,cz+k,.033,.068)}
+   block(p,metal,mx+.245,1.005,cz,.15,.022,.47);block(p,black,mx+.245,1.018,cz,.13,.006,.43);
+   tube(p,metal,mx+.235,1.15,cz+.22,.007,.17);
+   for(const k of [-.15,0,.15])tube(p,white,mx-.02,1.485,cz+k,.031,.064);
+   block(p,black,mx-.02,1.13,cz-.4,.2,.27,.16);tube(p,metal,mx-.02,1.28,cz-.4,.055,.04);tube(p,'#6b4a2e',mx-.02,1.37,cz-.4,.062,.15);
    return
   }
   if(type==='office'){
@@ -516,6 +537,19 @@
    root.add(o)
   }
  }
+ // Daylight by the hour of the career clock: morning, midday or afternoon. Cine3D.light(name) overrides it.
+ const DAYLIGHT={
+  morning:{sun:0xffd6ab,sunI:1.5,sunP:[11,6,-9],hemi:[0xfff0dc,0xc9bcae,1.2],fill:0xcfe2ff,fillI:.55,exp:.8},
+  midday:{sun:0xfff3e2,sunI:1.35,sunP:[6,10,-4],hemi:[0xfff9ee,0xcabfb6,1.38],fill:0xd5e9ff,fillI:.6,exp:.84},
+  afternoon:{sun:0xffc48c,sunI:1.45,sunP:[-10,6,7],hemi:[0xffecd6,0xc8b6a4,1.22],fill:0xc9dcff,fillI:.5,exp:.8}
+ };
+ let daylight=null;
+ function hourLight(){
+  if(daylight)return DAYLIGHT[daylight];
+  const h=(S.career?.clock?.min??720)/60;
+  return DAYLIGHT[h<11?'morning':h<15?'midday':'afternoon']
+ }
+ const environment=()=>Render.environment(engine);
  function makeFloor(f){
   if(scene)scene.traverse(o=>{if(o.isInstancedMesh)o.dispose()});
   level=f;scene=new Q.Scene();scene.background=new Q.Color('#b8cede');
@@ -524,10 +558,23 @@
   staticRoot=group(scene);
   lifts=[];buildRooms(f);core3();
   for(const r of rooms3)fit(r);
-  buildGrid();batch(staticRoot);
-  scene.add(new Q.HemisphereLight(0xfff9ee,0xcabfb6,1.55));
-  const sun=new Q.DirectionalLight(0xffedd2,1.18);sun.position.set(6,10,-4);scene.add(sun);
-  const fill=new Q.DirectionalLight(0xd5e9ff,.68);fill.position.set(-5,4,1);scene.add(fill);
+  buildGrid();const bounds=new Q.Box3().setFromObject(staticRoot);batch(staticRoot);
+  const L=hourLight();
+  scene.environment=environment();
+  // With shadows the room is lit like an office: a soft light from the ceiling casts the shadows,
+  // daylight and sky fill the rest. Without shadows the older balance is kept.
+  const G=Render.get(),shady=G.shadows>0;
+  if(pipe)pipe.exposure=L.exp*(shady?.94:.88);
+  scene.add(new Q.HemisphereLight(L.hemi[0],L.hemi[1],L.hemi[2]*(shady?.72:1)));
+  const sun=new Q.DirectionalLight(L.sun,L.sunI*(shady?.55:1));sun.position.set(...L.sunP);scene.add(sun);
+  const fill=new Q.DirectionalLight(L.fill,L.fillI);fill.position.set(-5,4,1);scene.add(fill);
+  Render.shadows(staticRoot,shady);shadowMat.opacity=shady?.5:1;
+  if(shady){
+   const key=new Q.DirectionalLight(0xffead4,1.2);scene.add(key,key.target);
+   key.castShadow=true;key.shadow.mapSize.set(G.shadows,G.shadows);key.shadow.radius=G.radius;
+   key.shadow.bias=-.0006;key.shadow.normalBias=.02;
+   bounds.min.y=-.05;key.position.set(0,10,0);key.target.position.set(0,0,0);Render.fit(key,bounds,2.33);pipe.refreshShadows()
+  }
   lamp=new Q.PointLight(0xfff2dd,2.7,7,1);scene.add(lamp);
   spawn();$('floor3').textContent='F'+f;
  }
@@ -617,6 +664,7 @@
    const o=add(w.id,w.female,'desk',who(w.name),r.type==='office'?'Assistant, '+r.name:r.name,...r.host,Math.atan2(-r.dx,-r.dz),r);
    o.room=r
   }
+  for(const o of people)Render.shadows(o.root,Render.get().shadows>0);
   roster=stamp()
  }
  function stamp(){return JSON.stringify([goal,S.day,S.story.i,S.story.ph,page,Object.values(S.park.people).map(x=>[x.i,x.step,x.due])])}
@@ -839,6 +887,16 @@
   if(k==='advance'){newDay(true);after();spawn();return directory()}
   if(k==='page'){page++;spawn();return directory()}
   if(k==='liftRoute')return toLift();
+  if(k==='graphics'||k==='gfx'||k==='res'){
+   const keys=Object.keys(Render.PRESETS);
+   if(k==='gfx')Render.set({preset:keys[i]});
+   if(k==='res')Render.set({scale:Render.SCALES[i]});
+   const G=Render.get(),pick=(on,t)=>(on?'● ':'○ ')+t;
+   return panel(wt('Graphics'),'<p>'+wt('Higher settings add shadows, ambient occlusion, soft glow and smoother edges. Lower settings run faster.')+'</p>'+
+    keys.map((x,n)=>act('gfx',pick(G.key===x,wt(Render.PRESETS[x].label)),n)).join('')+
+    '<h3>'+wt('Resolution')+'</h3>'+Render.SCALES.map((v,n)=>act('res',pick(G.chosen===v,v?Math.round(v*100)+'%':wt('Automatic')),n)).join('')+
+    '<p>'+wt('Now: {0}, {1}% of screen pixels.',wt(Render.PRESETS[G.key].label),Math.round(pipe.pixelRatio*100))+'</p>'+act('back',wt('Back')))
+  }
   if(k==='ride'){
    closePanel();trip={to:i,time:0,changed:false};const l=inCab()||lifts[0];px=l.x+l.s*1.43;pz=l.z;yaw=-l.s*pi/2;pitch=0;return
   }
@@ -1033,22 +1091,38 @@
   updatePeople(dt);
   cam.rotation.set(pitch,-yaw,0,'YXZ');
   if(seated&&(plan||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||stick[0]||stick[1]))seated=false;
-  cam.position.set(px,(seated?1.18:1.61)+(still.matches?0:.022*Math.sin(bob)),pz);
+  cam.position.set(px,cine.y??((seated?1.18:1.61)+(still.matches?0:.022*Math.sin(bob))),pz);
+  if(cine.roll)cam.rotation.z=cine.roll;
   lamp.position.set(px,2.43,pz-.56);
-  prompt();engine.render(scene,cam)
+  prompt();pipe.render(scene,cam,dt)
  }
+ // Cinematic camera for trailers and screenshots: Cine3D.set({px,pz,yaw,pitch,y,fov}), Cine3D.floor(n).
+ const cine={};
+ window.Cine3D={
+  get:()=>({px,pz,yaw,pitch,level,seated}),
+  set(o){
+   if('px'in o)px=o.px;if('pz'in o)pz=o.pz;if('yaw'in o)yaw=o.yaw;if('pitch'in o)pitch=o.pitch;
+   if('y'in o)cine.y=o.y;if('roll'in o)cine.roll=o.roll;
+   if('fov'in o&&cam){cam.fov=o.fov;cam.updateProjectionMatrix()}
+   if('pr'in o){cine.pr=o.pr;resize()}
+  },
+  floor(n){if(n!==level){level=n;makeFloor(n)}},
+  light(name){daylight=DAYLIGHT[name]?name:null;makeFloor(level)},
+  free(){delete cine.y;delete cine.roll;delete cine.pr;resize()}
+ };
  function resize(){
   if(!engine||!dialog.open)return;
   const w=dialog.clientWidth,h=dialog.clientHeight;
-  engine.setPixelRatio(Math.min(devicePixelRatio,1.45,Math.sqrt(1500000/(w*h))));
-  engine.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?81:69;cam.updateProjectionMatrix()
+  pipe.setSize(w,h,cine.pr);cam.aspect=w/h;cam.fov=w<h?81:69;cam.updateProjectionMatrix()
  }
  $('walkStart').onclick=()=>{
   dialog.showModal();
   try{
    if(!engine){
     engine=new Q.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+    pipe=Render.attach(engine);
     cam=new Q.PerspectiveCamera(69,1,.045,75);
+    Render.on(()=>{if(dialog.open){resize();makeFloor(level)}});
    }
    closePanel();resize();trip=plan=goal=null;
    if(S.walkPoint?.plan===2){({px,pz,pitch,yaw,level}=S.walkPoint)}

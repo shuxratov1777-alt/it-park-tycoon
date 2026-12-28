@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT Park Simulator trailer graphics</title>
+<style>
+@font-face{font-family:M;src:url(fonts/Montserrat-Light.ttf);font-weight:300}
+@font-face{font-family:M;src:url(fonts/Montserrat-Regular.ttf);font-weight:400}
+@font-face{font-family:M;src:url(fonts/Montserrat-Medium.ttf);font-weight:500}
+@font-face{font-family:M;src:url(fonts/Montserrat-SemiBold.ttf);font-weight:600}
+@font-face{font-family:M;src:url(fonts/Montserrat-Bold.ttf);font-weight:700}
+@font-face{font-family:M;src:url(fonts/Montserrat-ExtraBold.ttf);font-weight:800}
+:root{--deep:#0a2419;--deeper:#06150f;--black:#0b0f0d;--lime:#9ed43c;--green:#7dba28;--white:#f4f6f2;--mute:#a9bdb2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:M,Montserrat,sans-serif;color:var(--white)}
+.scene{position:absolute;inset:0;display:none;overflow:hidden}
+.abs{position:absolute}
+.bg{position:absolute;inset:-4%;background-size:cover;background-position:center;will-change:transform}
+.shade{position:absolute;inset:0}
+.kicker{font-weight:600;letter-spacing:.32em;font-size:22px;color:var(--lime);text-transform:uppercase}
+.q{position:absolute;left:0;right:0;top:390px;text-align:center;font-weight:800;font-size:78px;letter-spacing:.02em;line-height:1.12;text-shadow:0 6px 40px rgba(0,0,0,.5)}
+.q span{display:inline-block}
+.title{position:absolute;left:0;right:0;text-align:center}
+.t1{font-weight:800;font-size:168px;letter-spacing:.14em;line-height:1}
+.t2{font-weight:300;font-size:58px;letter-spacing:.62em;margin-top:18px;padding-left:.62em}
+.bar{height:5px;background:var(--lime);margin:34px auto 0;border-radius:3px}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(158,212,60,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(158,212,60,.06) 1px,transparent 1px);background-size:64px 64px}
+/* concept */
+.banner{position:absolute;top:54px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;border:2px solid var(--lime);border-radius:999px;padding:14px 34px;font-weight:700;letter-spacing:.2em;font-size:24px;color:var(--lime);background:rgba(6,21,15,.7)}
+.banner i{width:12px;height:12px;border-radius:50%;background:var(--lime);display:block}
+.note{position:absolute;top:122px;left:0;right:0;text-align:center;color:var(--mute);font-size:20px;letter-spacing:.04em}
+.card{position:absolute;top:250px;width:560px;border-radius:22px;background:#0f2f22;border:1px solid rgba(158,212,60,.35);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.card img{display:block;width:100%;height:315px;object-fit:cover}
+.card .who{padding:22px 26px 26px}
+.card .tag{font-size:16px;letter-spacing:.24em;color:var(--lime);font-weight:700}
+.card .nm{font-size:36px;font-weight:700;margin-top:8px}
+.card .dp{font-size:21px;color:var(--mute);margin-top:6px}
+.hub{position:absolute;left:50%;top:330px;width:520px;transform:translateX(-50%);text-align:center}
+.hub .box{border-radius:20px;background:rgba(10,36,25,.92);border:2px solid var(--lime);padding:26px 28px}
+.hub .k{font-size:17px;letter-spacing:.26em;color:var(--lime);font-weight:700}
+.hub .p{font-size:30px;font-weight:700;margin-top:10px;line-height:1.2}
+.prog{height:12px;border-radius:8px;background:#21483a;margin-top:22px;overflow:hidden}
+.prog div{height:100%;background:var(--lime);width:0}
+.pc{font-size:20px;color:var(--mute);margin-top:12px}
+.chip{position:absolute;padding:14px 22px;border-radius:14px;background:#f4f6f2;color:#0b0f0d;font-weight:600;font-size:22px;white-space:nowrap;box-shadow:0 14px 40px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center}
+.chip b{display:inline-block;width:30px;height:30px;border-radius:8px;background:var(--lime);color:#0b0f0d;text-align:center;line-height:30px;font-size:18px}
+.line{position:absolute;height:3px;background:repeating-linear-gradient(90deg,var(--lime) 0 14px,transparent 14px 26px);opacity:.7}
+.done{position:absolute;left:50%;top:690px;transform:translateX(-50%);font-weight:800;font-size:30px;letter-spacing:.16em;color:var(--lime)}
+.cap{position:absolute;left:0;right:0;bottom:92px;text-align:center;font-weight:800;font-size:44px;letter-spacing:.08em}
+/* vision */
+.head{position:absolute;left:0;right:0;top:120px;text-align:center;font-weight:800;font-size:62px;letter-spacing:.06em}
+.head em{font-style:normal;color:var(--lime);font-weight:300;margin:0 .35em}
+.tiles{position:absolute;left:0;right:0;top:330px;display:flex;justify-content:center;gap:30px}
+.tile{width:300px;height:300px;border-radius:26px;background:linear-gradient(160deg,#12382a,#0a2419);border:1px solid rgba(158,212,60,.35);padding:34px 28px;display:flex;flex-direction:column;justify-content:space-between}
+.tile svg{width:76px;height:76px;stroke:var(--lime);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tile h3{font-size:30px;font-weight:700;line-height:1.18}
+.biz{position:absolute;left:0;right:0;top:760px;text-align:center}
+.biz .kicker{margin-bottom:26px}
+.biz .row{display:flex;justify-content:center;gap:22px}
+.biz .row div{padding:18px 30px;border-radius:999px;border:2px solid rgba(158,212,60,.6);font-size:25px;font-weight:600;background:rgba(10,36,25,.8)}
+/* end */
+.fin{position:absolute;left:0;right:0;top:300px;text-align:center}
+.fin .t1{font-size:150px}
+.slogan{font-weight:700;font-size:50px;letter-spacing:.34em;color:var(--lime);margin-top:44px;padding-left:.34em}
+.sub{font-weight:400;font-size:34px;letter-spacing:.06em;margin-top:26px;color:#dfe8e2}
+.comp{position:absolute;left:0;right:0;bottom:84px;text-align:center}
+.comp .a{font-weight:800;font-size:30px;letter-spacing:.3em}
+.comp .b{font-weight:600;font-size:22px;letter-spacing:.42em;color:var(--lime);margin-top:12px}
+.black{position:absolute;inset:0;background:#000;pointer-events:none}
+</style>
+</head>
+<body>
+
+<section class="scene" id="open">
+ <div class="bg" style="background-image:url(../assets/towers.webp)"></div>
+ <div class="shade" style="background:radial-gradient(ellipse at 50% 45%,rgba(6,21,15,.15),rgba(6,21,15,.8) 75%),linear-gradient(180deg,rgba(0,0,0,.35),rgba(6,21,15,.55))"></div>
+ <div class="q" id="q"></div>
+ <div class="title" id="ttl" style="top:380px">
+  <div class="t1">IT PARK</div><div class="t2">SIMULATOR</div><div class="bar" id="tbar"></div>
+ </div>
+ <div class="black" id="oblack"></div>
+</section>
+
+<section class="scene" id="coop" style="background:radial-gradient(ellipse at 50% 40%,#0f3426,#06150f 70%)">
+ <div class="grid"></div>
+ <div class="banner"><i></i>MULTIPLAYER CONCEPT — PLANNED FEATURE</div>
+ <div class="note">Illustration only. Multiplayer is not in the current version of the game.</div>
+ <div class="card" id="c1" style="left:90px"><img id="img1"><div class="who"><div class="tag">PLAYER 1</div><div class="nm">Aziza</div><div class="dp">Resident Registration · Floor 5</div></div></div>
+ <div class="card" id="c2" style="right:90px"><img id="img2"><div class="who"><div class="tag">PLAYER 2</div><div class="nm">Timur</div><div class="dp">IT Services Export · Floor 6</div></div></div>
+ <div class="line" id="l1" style="left:650px;top:470px"></div>
+ <div class="line" id="l2" style="right:650px;top:470px"></div>
+ <div class="hub" id="hub"><div class="box"><div class="k">SHARED OBJECTIVE</div><div class="p">Resident application<br>of an invented company</div><div class="prog"><div id="pg"></div></div><div class="pc" id="pc">0% complete</div></div></div>
+ <div class="chip" id="m1"><b>✉</b>Can you confirm the export figures?</div>
+ <div class="chip" id="m2"><b>⎙</b>export-report.xlsx</div>
+ <div class="chip" id="m3"><b>◷</b>Meeting 15:00 · two departments</div>
+ <div class="done" id="dn">✓ TASK COMPLETED TOGETHER</div>
+ <div class="cap" id="ccap">DIFFERENT ROLES. ONE SHARED OBJECTIVE.</div>
+</section>
+
+<section class="scene" id="vision" style="background:radial-gradient(ellipse at 50% 30%,#103728,#06150f 70%)">
+ <div class="grid"></div>
+ <div class="head" id="vh">GAMING<em>×</em>EDUCATION<em>×</em>PROFESSIONAL DEVELOPMENT</div>
+ <div class="tiles" id="tiles">
+  <div class="tile"><svg viewBox="0 0 48 48"><rect x="6" y="15" width="36" height="20" rx="10"/><path d="M15 21v8M11 25h8"/><circle cx="31" cy="23" r="1.6"/><circle cx="35" cy="27" r="1.6"/></svg><h3>Professional gaming</h3></div>
+  <div class="tile"><svg viewBox="0 0 48 48"><rect x="10" y="8" width="28" height="34" rx="4"/><circle cx="24" cy="21" r="5"/><path d="M16 35c1.5-4.5 4.5-6.5 8-6.5s6.5 2 8 6.5M19 8v4h10V8"/></svg><h3>Employee onboarding</h3></div>
+  <div class="tile"><svg viewBox="0 0 48 48"><path d="M4 18l20-9 20 9-20 9z"/><path d="M12 22v10c4 4 20 4 24 0V22M44 18v12"/></svg><h3>University education</h3></div>
+  <div class="tile"><svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="24" rx="3"/><path d="M16 41h16M24 33v8M13 26l7-7 5 5 9-9"/></svg><h3>Corporate training</h3></div>
+  <div class="tile"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="6"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11.3 11.3l4.2 4.2M32.5 32.5l4.2 4.2M11.3 36.7l4.2-4.2M32.5 15.5l4.2-4.2"/></svg><h3>Customized simulations</h3></div>
+ </div>
+ <div class="biz" id="biz"><div class="kicker">Proposed business model</div>
+  <div class="row"><div>Premium game edition</div><div>Institutional licensing</div><div>Customized simulations</div><div>Private multiplayer servers</div></div>
+ </div>
+</section>
+
+<section class="scene" id="end">
+ <div class="bg" id="nbg" style="background-image:url(../assets/towers.webp)"></div>
+ <div class="shade" style="background:linear-gradient(180deg,rgba(4,10,28,.55),rgba(4,12,20,.5) 50%,rgba(3,10,8,.92))"></div>
+ <div class="shade" id="glow" style="mix-blend-mode:screen;background:radial-gradient(ellipse 22% 30% at 40% 38%,rgba(255,196,120,.22),transparent 70%),radial-gradient(ellipse 14% 22% at 72% 42%,rgba(255,196,120,.18),transparent 70%),radial-gradient(ellipse 60% 18% at 50% 78%,rgba(158,212,60,.10),transparent 70%)"></div>
+ <div class="fin" id="fin"><div class="t1">IT PARK SIMULATOR</div><div class="slogan" id="slg">PLAY. WORK. INNOVATE.</div><div class="sub" id="sub">Your career. Your decisions. Your future.</div></div>
+ <div class="comp" id="comp"><div class="a">IT PARK GAMEDEV CHALLENGE</div><div class="b">CREATE A GAME</div></div>
+ <div class="black" id="eblack"></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ez=x=>{x=cl(x);return x*x*(3-2*x)};
+const eo=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+const fade=(t,a,b,c,d)=>Math.min(ez((t-a)/(b-a)),d==null?1:1-ez((t-c)/(d-c)));   // in a..b, out c..d
+const rise=(el,t,a,dur=.9,dy=26,out,outDur=.6)=>{const k=eo((t-a)/dur),o=out==null?1:1-ez((t-out)/outDur);el.style.opacity=Math.min(k,o);el.style.transform=`translateY(${(1-k)*dy}px)`};
+
+// opening question, word by word
+const words="WHAT IF YOUR NEXT GAME|COULD BECOME YOUR FUTURE CAREER?".split('|').map(l=>l.split(' '));
+$('q').innerHTML=words.map(l=>l.map(w=>`<span>${w}</span>`).join(' ')).join('<br>');
+const spans=[...document.querySelectorAll('#q span')];
+
+function show(id){document.querySelectorAll('.scene').forEach(s=>s.style.display=s.id===id?'block':'none')}
+
+const R={
+ open(t){
+  show('open');
+  const bg=document.querySelector('#open .bg');
+  bg.style.transform=`scale(${1.02+.13*ez(t/12)}) translateY(${-14*t}px)`;
+  bg.style.filter=`brightness(${.62+.18*ez((t-.5)/5)-(t>8.6?.25*ez((t-8.6)/1.2):0)}) saturate(.92) blur(${t>8.6?3*ez((t-8.6)/1.4):0}px)`;
+  $('oblack').style.opacity=1-ez(t/1.6);
+  spans.forEach((s,i)=>{const a=1.1+i*.2+(i>4?.5:0);const k=eo((t-a)/.8),o=1-ez((t-8.2)/.6);s.style.opacity=Math.min(k,o);s.style.transform=`translateY(${(1-k)*30}px)`;s.style.filter=`blur(${(1-k)*6}px)`});
+  const T=$('ttl');T.style.opacity=fade(t,9.0,9.9);T.style.transform=`scale(${1.06-.06*eo((t-9)/2.5)})`;T.style.letterSpacing='0';
+  T.querySelector('.t1').style.letterSpacing=(.3-.16*eo((t-9)/2.4))+'em';
+  $('tbar').style.width=(460*eo((t-9.6)/1.3))+'px';
+ },
+ coop(t){
+  show('coop');
+  const im=(id,v)=>{const e=$(id);if(e.dataset.v!==v){e.src=v;e.dataset.v=v}};
+  im('img1',window.IMG1||'');im('img2',window.IMG2||'');
+  document.querySelector('#coop .banner').style.opacity=fade(t,.1,.7);
+  document.querySelector('#coop .note').style.opacity=fade(t,.4,1.0);
+  rise($('c1'),t,.5,1,40);rise($('c2'),t,1.0,1,40);
+  $('l1').style.width=(300*eo((t-4.2)/1))+'px';$('l2').style.width=(300*eo((t-4.6)/1))+'px';
+  const h=$('hub');h.style.opacity=fade(t,4.6,5.4);h.style.transform=`translateX(-50%) scale(${.94+.06*eo((t-4.6)/1)})`;
+  const p=cl((t-9)/5)*100;$('pg').style.width=p+'%';$('pc').textContent=Math.round(p)+'% complete';
+  // messages travel between the players along the lines
+  const fly=(id,a,from,to,y)=>{const e=$(id),k=eo((t-a)/1.4);e.style.opacity=fade(t,a,a+.3,a+2.6,a+3.1);e.style.left=(from+(to-from)*k)+'px';e.style.top=y+'px'};
+  fly('m1',9.4,560,760,560);fly('m2',10.9,1120,820,620);
+  const m3=$('m3');m3.style.opacity=fade(t,12.3,12.8);m3.style.left='770px';m3.style.top=(560+20*(1-eo((t-12.3)/.8)))+'px';
+  if(t>11.7){m3.style.opacity=Math.min(m3.style.opacity,1-ez((t-14.6)/.5))}
+  rise($('dn'),t,14.6,.8,20);
+  rise($('ccap'),t,1.6,1,24);
+ },
+ vision(t){
+  show('vision');
+  rise($('vh'),t,.3,1.1,30);
+  const at=[1.0,4.6,7.5,8.9,10.3];
+  [...document.querySelectorAll('.tile')].forEach((e,i)=>{const k=eo((t-at[i])/.9);e.style.opacity=k;e.style.transform=`translateY(${(1-k)*40 - 60*eo((t-12.2)/1)}px) scale(${.92+.08*k})`});
+  rise($('biz'),t,12.6,1,30);
+ },
+ end(t){
+  show('end');
+  const bg=$('nbg');bg.style.transform=`scale(${1.12-.05*ez(t/9)})`;
+  bg.style.filter='brightness(.42) saturate(.75) contrast(1.08) hue-rotate(-12deg)';
+  $('glow').style.opacity=.6+.4*ez(t/3);
+  const f=$('fin');f.style.opacity=fade(t,.2,1.2);f.querySelector('.t1').style.letterSpacing=(.22-.08*eo((t-.2)/2.4))+'em';
+  rise($('slg'),t,1.0,1,24);rise($('sub'),t,1.9,1,24);rise($('comp'),t,3.0,1,24);
+  $('eblack').style.opacity=ez((t-(window.ENDLEN||9)+.7)/.7);
+ }
+};
+window.render=(name,t)=>R[name](t);
+</script>
+</body>
+</html>
