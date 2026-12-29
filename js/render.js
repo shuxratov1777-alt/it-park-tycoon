@@ -8,10 +8,10 @@
 const Render=(()=>{
  const Q=THREE,KEY='itpark-graphics';
  const PRESETS={
-  low:{label:'Low',scale:.75,maxMP:1.0,post:false,msaa:0,fxaa:false,shadows:0,ao:0,bloom:false,adapt:false},
-  medium:{label:'Medium',scale:1,maxMP:1.6,post:true,msaa:0,fxaa:true,shadows:1024,every:3,radius:2,ao:8,aoHalf:true,bloom:false,adapt:false},
-  high:{label:'High',scale:1,maxMP:2.4,post:true,msaa:4,fxaa:false,shadows:2048,every:2,radius:3,ao:12,aoHalf:true,bloom:true,adapt:true},
-  ultra:{label:'Ultra',scale:1.25,maxMP:4.2,post:true,msaa:4,fxaa:false,shadows:4096,every:2,radius:4,ao:16,aoHalf:false,bloom:true,adapt:true}
+  low:{label:'Low',scale:.75,maxMP:1.0,post:false,msaa:0,fxaa:false,shadows:0,ao:0,bloom:false,adapt:false,probes:false,ssr:0,planar:false},
+  medium:{label:'Medium',scale:1,maxMP:1.6,post:true,msaa:0,fxaa:true,shadows:1024,live:false,radius:2,ao:8,aoHalf:true,bloom:false,adapt:false,probes:true,ssr:0,planar:false},
+  high:{label:'High',scale:1,maxMP:2.4,post:true,msaa:4,fxaa:false,shadows:2048,live:false,radius:3,ao:12,aoHalf:true,bloom:true,adapt:true,probes:true,ssr:24,planar:false},
+  ultra:{label:'Ultra',scale:1.25,maxMP:4.2,post:true,msaa:4,fxaa:false,shadows:4096,live:true,every:2,radius:4,ao:16,aoHalf:false,bloom:true,adapt:true,probes:true,ssr:40,planar:true}
  };
  const SCALES=[0,.5,.75,1,1.25,1.5];   // 0 = the preset's own scale
  const listeners=[];let last=null,lastP=null;
@@ -68,7 +68,7 @@ const Render=(()=>{
     float vv=dot(v,v),vn=dot(v,n);
     float f=max(0.,1.-vv/(radius*radius));occ+=max(0.,vn-.002*(-p.z))/(vv+.0025)*f*f;
    }
-   float ao=clamp(1.-strength*radius*occ/float(SAMPLES),0.,1.);
+   float ao=clamp(1.-strength*radius*occ/float(SAMPLES),.4,1.);
    gl_FragColor=vec4(ao,ao,ao,1.);
   }`;
  const BLUR_FS=`varying vec2 vUv;uniform sampler2D tAO;uniform vec2 texel;${GLSL_DEPTH}
@@ -103,6 +103,7 @@ const Render=(()=>{
    gl_FragColor=vec4(s/w,0.,0.,rate);}`;
  const FINAL_FS=`varying vec2 vUv;uniform sampler2D tScene,tAO,tBloom,tLum;
   uniform float exposure,aoAmount,bloomAmount,adapt,target,vignette,saturation,contrast;
+  uniform sampler2D tSSR;
   vec3 RRTAndODTFit(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
   vec3 aces(vec3 c){
    const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));
@@ -112,6 +113,7 @@ const Render=(()=>{
   void main(){
    vec3 c=texture2D(tScene,vUv).rgb;
    c*=mix(1.,texture2D(tAO,vUv).r,aoAmount);
+   vec4 sr=texture2D(tSSR,vUv);c+=sr.rgb*sr.a;
    float e=exposure;
    if(adapt>.5){float avg=exp(texture2D(tLum,vec2(.5)).r);e*=clamp(target/max(avg,1e-3),.8,1.2);}
    c=c*e+texture2D(tBloom,vUv).rgb*bloomAmount;
@@ -188,11 +190,11 @@ const Render=(()=>{
 
  // ---------- shadows
  // Which meshes cast and receive: opaque lit materials only (no glass, labels, sky or decals).
- function shadows(root,on){
+ function shadows(root,on,cast=on){
   root.traverse(o=>{
    if(!o.isMesh)return;const m=o.material;if(Array.isArray(m))return;
    const lit=m.isMeshStandardMaterial||m.isMeshPhongMaterial||m.isMeshLambertMaterial;
-   o.castShadow=!!on&&lit&&!m.transparent;o.receiveShadow=!!on&&lit
+   o.castShadow=!!cast&&lit&&!m.transparent;o.receiveShadow=!!on&&lit
   })
  }
  // Fit a directional light's shadow camera to a box (world), looking along the light.
@@ -221,17 +223,20 @@ const Render=(()=>{
   const black=new Q.DataTexture(new Uint8Array([0,0,0,255]),1,1);black.needsUpdate=true;
   const lum=new Q.WebGLRenderTarget(1,1,{type:Q.HalfFloatType,depthBuffer:false});let lumFresh=true;
   const passes=[
-   pass('ao',AO_FS,{tDepth:{value:null},near:{value:.05},far:{value:75},tanFov:{value:new Q.Vector2()},texel:{value:new Q.Vector2()},radius:{value:.38},strength:{value:1.6}},{SAMPLES:12}),
+   pass('ao',AO_FS,{tDepth:{value:null},near:{value:.05},far:{value:75},tanFov:{value:new Q.Vector2()},texel:{value:new Q.Vector2()},radius:{value:.28},strength:{value:1.5}},{SAMPLES:12}),
    pass('aoBlur',BLUR_FS,{tAO:{value:null},tDepth:{value:null},near:{value:.05},far:{value:75},tanFov:{value:new Q.Vector2()},texel:{value:new Q.Vector2()}}),
    pass('bloomPre',PRE_FS,{tSrc:{value:null},threshold:{value:1.1},exposure:{value:1}}),
    pass('bloomDown',DOWN_FS,{tSrc:{value:null},texel:{value:new Q.Vector2()}}),
    pass('bloomUp',UP_FS,{tSrc:{value:null},tBase:{value:null},texel:{value:new Q.Vector2()}}),
    pass('adapt',LUM_FS,{tSrc:{value:null},rate:{value:1}},{},{transparent:true,blending:Q.CustomBlending,blendSrc:Q.SrcAlphaFactor,blendDst:Q.OneMinusSrcAlphaFactor,blendEquation:Q.AddEquation}),
-   pass('final',FINAL_FS,{tScene:{value:null},tAO:{value:white},tBloom:{value:black},tLum:{value:lum.texture},exposure:{value:1},aoAmount:{value:.9},bloomAmount:{value:.05},adapt:{value:0},target:{value:.24},vignette:{value:.16},saturation:{value:1.1},contrast:{value:1.0}}),
-   pass('fxaa',FXAA_FS,{tSrc:{value:null},texel:{value:new Q.Vector2()}})
+   pass('final',FINAL_FS,{tScene:{value:null},tAO:{value:white},tBloom:{value:black},tSSR:{value:black},tLum:{value:lum.texture},exposure:{value:1},aoAmount:{value:.75},bloomAmount:{value:.05},adapt:{value:0},target:{value:.24},vignette:{value:.16},saturation:{value:1.1},contrast:{value:1.0}}),
+   pass('fxaa',FXAA_FS,{tSrc:{value:null},texel:{value:new Q.Vector2()}}),
+   pass('ssr',Reflections.SSR_FS,{tDepth:{value:null},tColor:{value:null},proj:{value:new Q.Matrix4()},tanFov:{value:new Q.Vector2()},res:{value:new Q.Vector2()},texel:{value:new Q.Vector2()},near:{value:.05},far:{value:75},maxDist:{value:6},exposure:{value:1}},{STEPS:24}),
+   pass('ssrResolve',Reflections.RESOLVE_FS,{tCur:{value:null},tHist:{value:null},tDepth:{value:null},reproject:{value:new Q.Matrix4()},texel:{value:new Q.Vector2()},tanFov:{value:new Q.Vector2()},near:{value:.05},far:{value:75},blend:{value:.85}})
   ];
+  const planar=Reflections.Planar(engine);let prevVP=null,hist=0,flip=0;
   const by=n=>passes.find(p=>p.name===n);
-  function free(){P.targets.forEach(t=>t.dispose());P.mips.forEach(t=>t.dispose());P.targets=[];P.mips=[];P.scene=null}
+  function free(){P.targets.forEach(t=>t.dispose());P.mips.forEach(t=>t.dispose());P.targets=[];P.mips=[];P.scene=null;P.ssr=P.hist=null}
   function build(){
    free();const c=P.cfg;if(!c.post)return;
    const [w,h]=P.size.map(v=>Math.max(1,Math.round(v*P.pr)));
@@ -240,6 +245,9 @@ const Render=(()=>{
    const aw=c.aoHalf?Math.ceil(w/2):w,ah=c.aoHalf?Math.ceil(h/2):h;
    P.ao=T(aw,ah,{type:Q.UnsignedByteType});P.ao2=T(aw,ah,{type:Q.UnsignedByteType});
    P.targets.push(P.scene,P.ldr,P.ao,P.ao2);
+   if(c.ssr){const sw=Math.ceil(w/2),sh=Math.ceil(h/2);
+    P.ssr=T(sw,sh);P.hist=[T(sw,sh),T(sw,sh)];P.targets.push(P.ssr,...P.hist);
+    by('ssr').m.defines.STEPS=c.ssr;by('ssr').m.needsUpdate=true;prevVP=null}
    let mw=w,mh=h;for(let i=0;i<5;i++){mw=Math.max(1,mw>>1);mh=Math.max(1,mh>>1);P.mips.push(T(mw,mh),T(mw,mh))}
    by('ao').m.defines.SAMPLES=c.ao||8;by('ao').m.needsUpdate=true;
    lumFresh=true
@@ -259,10 +267,12 @@ const Render=(()=>{
   let frame=0;
   function render(scene,cam,dt=1/60){
    const c=P.cfg,t0=performance.now();engine.info.autoReset=false;engine.info.reset();last=engine;P.last=[scene,cam];
-   if(c.shadows&&(frame++%(c.every||1)===0||P.shadowNow)){engine.shadowMap.needsUpdate=true;P.shadowNow=false}
+   // Static shadows are drawn once per floor; Ultra also redraws them while people move.
+   if(c.shadows&&((c.live&&frame++%(c.every||1)===0)||P.shadowNow)){engine.shadowMap.needsUpdate=true;P.shadowNow=false}
    if(P.dirty){scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))o.material.needsUpdate=true});P.dirty=false}
    if(!c.post||!P.scene){engine.toneMapping=Q.ACESFilmicToneMapping;engine.toneMappingExposure=P.exposure;engine.setRenderTarget(null);engine.render(scene,cam);P.ms=performance.now()-t0;return}
    engine.toneMapping=Q.NoToneMapping;
+   if(c.planar&&P.api.planarHint!==false){if(flip++%2===0)planar.render(scene,cam,Math.ceil(P.scene.width/2),Math.ceil(P.scene.height/2))}else planar.off();
    engine.setRenderTarget(P.scene);engine.clear();engine.render(scene,cam);
    const tan=Math.tan(Q.MathUtils.degToRad(cam.fov)/2),fin=by('final').u;
    fin.tScene.value=P.scene.texture;fin.exposure.value=P.exposure;
@@ -272,6 +282,18 @@ const Render=(()=>{
     const b=by('aoBlur');b.u.tAO.value=P.ao.texture;b.u.texel.value.set(1/P.ao.width,1/P.ao.height);b.draw(engine,P.ao2);
     fin.tAO.value=P.ao2.texture
    }else fin.tAO.value=white;
+   if(c.ssr&&P.ssr&&by('ssr').enabled){
+    // reflectivity is in the alpha of the scene (opaque glossy surfaces), normals come from depth
+    const s=by('ssr').u;s.tDepth.value=P.scene.depthTexture;s.tColor.value=P.scene.texture;s.texel.value.set(1/P.scene.width,1/P.scene.height);
+    s.proj.value.copy(cam.projectionMatrix);s.tanFov.value.set(tan*cam.aspect,tan);s.near.value=cam.near;s.far.value=cam.far;s.res.value.set(P.ssr.width,P.ssr.height);
+    by('ssr').draw(engine,P.ssr);
+    const r=by('ssrResolve').u,src=P.hist[hist],dst=P.hist[1-hist];
+    r.tCur.value=P.ssr.texture;r.tHist.value=src.texture;r.tDepth.value=P.scene.depthTexture;r.texel.value.set(1/P.ssr.width,1/P.ssr.height);
+    r.tanFov.value.set(tan*cam.aspect,tan);r.near.value=cam.near;r.far.value=cam.far;r.blend.value=prevVP?.85:0;
+    r.reproject.value.copy(prevVP||new Q.Matrix4()).multiply(cam.matrixWorld);
+    by('ssrResolve').draw(engine,dst);hist=1-hist;fin.tSSR.value=dst.texture;
+    prevVP=new Q.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+   }else{fin.tSSR.value=black;prevVP=null}
    if(c.bloom&&by('bloomPre').enabled){
     const pre=by('bloomPre'),dn=by('bloomDown'),up=by('bloomUp'),M=P.mips;
     pre.u.tSrc.value=P.scene.texture;pre.u.exposure.value=P.exposure;pre.draw(engine,M[0]);
@@ -291,7 +313,7 @@ const Render=(()=>{
   }
   P.render=render;lastP=P;P.cfg={...get(),post:false,shadows:0};configure(get());
   listeners.push(cfg=>configure(cfg));
-  return {configure,setSize,render,passes,refreshShadows(){P.shadowNow=true},get exposure(){return P.exposure},set exposure(v){P.exposure=v},get pixelRatio(){return P.pr},settings:()=>P.cfg}
+  return P.api={configure,setSize,render,passes,refreshShadows(){P.shadowNow=true},get exposure(){return P.exposure},set exposure(v){P.exposure=v},get pixelRatio(){return P.pr},settings:()=>P.cfg}
  }
  // Numbers for tests and the graphics panel: shader programs, draw calls and triangles of the last frame.
  const stats=()=>last?{programs:last.info.programs.length,calls:last.info.render.calls,triangles:last.info.render.triangles,cpuMs:+(lastP.ms||0).toFixed(2),pixelRatio:lastP.pr,preset:lastP.cfg.key}:null;
@@ -303,5 +325,5 @@ const Render=(()=>{
   times.sort((a,b)=>a-b);
   return {median:+times[n>>1].toFixed(2),p95:+times[Math.floor(n*.95)].toFixed(2),fps:Math.round(1000/times[n>>1])}
  }
- return {PRESETS,SCALES,get,set,attach,stats,bench,shadows,fit,environment,hdr,parseRGBE,on:f=>listeners.push(f)}
+ return {PRESETS,SCALES,get,set,attach,stats,bench,current:()=>lastP&&lastP.api,shadows,fit,environment,hdr,parseRGBE,on:f=>listeners.push(f)}
 })();
