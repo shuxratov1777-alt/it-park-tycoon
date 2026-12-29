@@ -1,5 +1,15 @@
 // Uzbek and Russian text of the campus and the 3D walk: English|Uzbek|Russian. The English must match campus.js and walk.js exactly.
-const CAMPUS_ROWS = `Two schools want the homework app before term starts. Teachers still spend an hour setting up each class.|Ikki maktab ilovani o‘quv yili boshlanishidan oldin xohlayapti. O‘qituvchilar har bir sinfni sozlashga hali ham bir soat sarflaydi.|Две школы хотят приложение до начала учёбы. Учителя всё ещё тратят час на настройку каждого класса.
+const CAMPUS_ROWS = `Graphics|Grafika|Графика
+Higher settings add shadows, ambient occlusion, soft glow and smoother edges. Lower settings run faster.|Yuqori sozlamalar soyalar, atrof okklyuziyasi, yumshoq yorug‘lik va silliq qirralar qo‘shadi. Past sozlamalar tezroq ishlaydi.|Высокие настройки добавляют тени, затенение окружения, мягкое свечение и сглаженные края. Низкие работают быстрее.
+Low|Past|Низкие
+Medium|O‘rta|Средние
+High|Yuqori|Высокие
+Ultra|Ultra|Ультра
+Resolution|Aniqlik|Разрешение
+Automatic|Avtomatik|Автоматически
+Now: {0}, {1}% of screen pixels.|Hozir: {0}, ekran piksellarining {1}%.|Сейчас: {0}, {1}% пикселей экрана.
+Back|Orqaga|Назад
+Two schools want the homework app before term starts. Teachers still spend an hour setting up each class.|Ikki maktab ilovani o‘quv yili boshlanishidan oldin xohlayapti. O‘qituvchilar har bir sinfni sozlashga hali ham bir soat sarflaydi.|Две школы хотят приложение до начала учёбы. Учителя всё ещё тратят час на настройку каждого класса.
 one class of volunteers|ko‘ngillilardan bitta sinf|один класс добровольцев
 a district launch|butun tumanda ishga tushirish|запуск на весь район
 Teachers cut setup to ten minutes.|O‘qituvchilar sozlashni o‘n daqiqaga tushirdi.|Учителя сократили настройку до десяти минут.

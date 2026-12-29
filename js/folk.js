@@ -86,6 +86,8 @@ const Folk=Q=>{
  const lensMat=new Q.MeshStandardMaterial({color:0xdfeaf0,transparent:true,opacity:.13,roughness:.03,metalness:0,depthWrite:false,envMapIntensity:1.4});
  const darkLens=new Q.MeshStandardMaterial({color:0x14161a,transparent:true,opacity:.93,roughness:.08,metalness:.2});
  const tintLens=new Q.MeshStandardMaterial({color:0x5a4a48,transparent:true,opacity:.45,roughness:.05,metalness:0,depthWrite:false});
+ // Skin with a scattering approximation, wet eyes, woven cloth (js/characters.js).
+ if(typeof Characters!=='undefined')Characters.shade({skin:skinMat,lip:lipMat,cloth:clothMat,eye:eyeMat});
 
  // ---- HEAD. Chin at 0, crown at .228. Rows: [y, half width, front depth, back depth].
  const RAW=[[.021,0,0,0],[.009,.028,.034,.018],[.003,.040,.064,.028],[.012,.050,.078,.036],[.032,.0605,.0845,.052],[.058,.0685,.086,.069],[.088,.0745,.0865,.083],[.115,.0765,.086,.093],[.142,.0775,.0885,.098],[.168,.0755,.0855,.097],[.193,.067,.075,.086],[.211,.053,.057,.066],[.223,.031,.033,.037],[.2275,0,0,0]];
@@ -362,7 +364,7 @@ const Folk=Q=>{
  }
  function torso(id,female,kind,style){
   const wear=style.wear||outfit(id,female,kind);
-  return once(['torso',style.cloth,style.pin,id%8,female,wear,kind==='employee'||kind==='desk',wear==='jacket'&&!female&&!style.cloth&&id%3===0].join(),()=>{
+  return once(['torso',style.cloth,style.pin,id%8,female,wear,kind==='employee'||kind==='desk'||kind==='developer',wear==='jacket'&&!female&&!style.cloth&&id%3===0].join(),()=>{
    const S=Sculpt(),rows=smooth(TORSO[female?'f':'m']),Z=chest(rows);
    const base=style.cloth||(wear==='jacket'?(female?COATSF:COATS)[id%8]:wear==='shirt'?['#dfe6ec','#c9d6e3','#e9e3d8','#d5dcd0'][id%4]:KNITS[id%8]);
    const c=rgb(base),lite=c.clone().lerp(rgb('#ffffff'),.035),deep=c.clone().multiplyScalar(.72);
@@ -405,11 +407,14 @@ const Folk=Q=>{
    }else{
     S.loft(deep,[[.425,n+.012,n+.004,-.008],[.445,n+.008,n+.002,-.008],[.463,n+.002,n-.004,-.008],[.46,n-.006,n-.01,-.008]],40)
    }
-   if(kind==='employee'||kind==='desk'){
+   if(kind==='employee'||kind==='desk'||kind==='developer'){
     const x=-.098,y=.232;
+    for(const sx of [-.058,.05])S.tube('#6fa52c',[[sx,.445,Z(sx,.445)+.004],[(sx+x)/2+.006,.36,Z((sx+x)/2+.006,.36)+.009],[x+(sx<0?-.012:.012),y+.03,Z(x,y+.03)+.0125]],.0034,6,14);
+    S.ball('#9aa1a6',x,y+.03,Z(x,y+.03)+.014,.006,.006,.004);
     S.patch('#ffffff',[[x-.034,y+.024],[x+.034,y+.024],[x+.034,y-.024],[x-.034,y-.024]],Z,.012,6);
     S.patch('#7bb52f',[[x-.034,y+.024],[x+.034,y+.024],[x+.034,y+.010],[x-.034,y+.010]],Z,.0128,6);
-    S.patch('#59636a',[[x-.026,y-.001],[x+.014,y-.001],[x+.014,y-.005],[x-.026,y-.005]],Z,.0128,4);
+    S.patch('#c9b19a',[[x-.029,y+.006],[x-.012,y+.006],[x-.012,y-.016],[x-.029,y-.016]],Z,.0129,4);
+    S.patch('#59636a',[[x-.008,y-.001],[x+.026,y-.001],[x+.026,y-.005],[x-.008,y-.005]],Z,.0128,4);
     S.patch('#a6aeb3',[[x-.026,y-.010],[x+.022,y-.010],[x+.022,y-.013],[x-.026,y-.013]],Z,.0128,4)
    }
    return S.done()
@@ -470,12 +475,12 @@ const Folk=Q=>{
   put(body,legs(id,female,'hip'),clothMat);
   put(upper,torso(id,female,kind,style),clothMat);
   put(upper,once('neck'+female+tone,()=>Sculpt().loft(rgb(tone).lerp(rgb('#b0755a'),.12),[[.395,female?.058:.068,.058,-.006],[.43,female?.046:.055,female?.049:.056,-.008],[.47,female?.0425:.052,female?.046:.054,-.008],[.52,female?.043:.053,female?.047:.055,-.010]],28).done()),skinMat);
-  const head=group(upper,0,.487,.004);head.scale.setScalar(female?1.09:1.1);
+  const head=group(upper,0,.487,.004);head.scale.setScalar(female?1.0:1.01);
   put(head,once(['head',look,female,tone,shade].join(),()=>makeHead(look,female,tone,shade)),skinMat);
-  put(head,eyeball(look.includes('f')?3:id%3),eyeMat);
+  const eyes=put(head,eyeball(look.includes('f')?3:id%3),eyeMat),lenses=[];
   const lid=put(head,lids(female,tone,true),skinMat),low=put(head,lids(female,tone,false),skinMat);
   for(const o of [lid,low])o.position.set(0,EYE[1],EYE[2]);
-  if(look.slice(1).includes('g'))for(const s of [-1,1]){const l=put(head,once('lens',()=>new Q.CircleGeometry(.0205,24)),look.includes('x')?darkLens:look.includes('a')?tintLens:lensMat);l.position.set(s*.0325,.1045,.0935);l.scale.y=.86}
+  if(look.slice(1).includes('g'))for(const s of [-1,1]){const l=put(head,once('lens',()=>new Q.CircleGeometry(.0205,24)),look.includes('x')?darkLens:look.includes('a')?tintLens:lensMat);l.position.set(s*.0325,.1045,.0935);l.scale.y=.86;lenses.push(l)}
   const brow=look.slice(1).includes('y')?'#6d6863':look.includes('f')?'#8a6240':shade,face=put(head,expression(female,'calm',brow,tone,false),lipMat);
   const arms=[],leg2=[];
   for(const s of [-1,1]){
@@ -490,7 +495,7 @@ const Folk=Q=>{
   }
   let mood='calm',open=false;
   const set=()=>{face.geometry=expression(female,mood,brow,tone,open)};
-  return {root,body,head,legs:leg2,arms,upper,kind,phase:id*1.38,stride:0,weight:0,act:0,pose:'',
+  return {root,body,head,legs:leg2,arms,upper,kind,phase:id*1.38,stride:0,weight:0,act:0,pose:'',details:[eyes,lid,low,face,...lenses],
    blink(k){lid.rotation.x=k*1.02;low.rotation.x=-k*.12},
    speak(on){if(on!==open){open=on;set()}},
    feel(m){if(m!==mood){mood=m;set()}}}

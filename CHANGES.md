@@ -2,6 +2,50 @@
 
 Newest first. One line for each change: date, who, files, what.
 
+- 2026-12-29, Claude, new js/animator.js, assets/characters/anim_f.js and anim_m.js, tools/build_animations.py, tools/test_animations.py; js/characters.js, js/walk.js, index.html, docs. Animation: motion-captured Rocketbox clips (MIT) on the avatars, a state machine with crossfades, walk playback matched to speed, ground lock, sitting on chairs, typing and handshake IK, props in the hands, head turn, blinking, expressions.
+- 2026-12-29, Claude, new assets/characters/ (12 avatars, index.js, LICENSE-Rocketbox.txt), js/three-gltf.js, tools/build_characters.py; js/characters.js, js/walk.js, index.html, tools/test_characters.py, docs, assets/LICENSES.md. Realistic people.
+  - Avatars: 12 rigged Microsoft Rocketbox avatars (MIT): business suits for staff, business casual for founders, about 9,000 triangles each, 13 MB, loaded when the 3D view opens.
+  - Animation: the procedural figure is now an invisible guide, and its walk and poses are retargeted to the avatar's bones every frame.
+  - Details: ID card on a lanyard for staff; far people update every third frame.
+  - Checks: all tests pass; every person on floors 5 and 6 wears an avatar.
+- 2026-12-28, Claude, new js/characters.js, docs/CHARACTER_ASSETS.md, tools/test_characters.py; js/folk.js, js/walk.js, index.html, ARCHITECTURE.md, AGENTS.md, assets/LICENSES.md. Character system.
+  - One checked, versioned description per person (role, unit, look, outfit, shoes, accessories, ID card) for NPCs, the player and multiplayer.
+  - Providers: procedural now, GLB ready to register.
+  - Rendering: skin with a subsurface approximation (wrapped diffuse, warm terminator), wet eyes, woven cloth normals that move with the body, adult head proportions (1/7.1–1/7.4 of the height, was about 1/6.8), lanyard ID cards for staff and developers, face level of detail.
+  - Realistic rigged GLB characters cannot be loaded by a double-click page and no licensed set has been chosen; the exact assets and how to integrate them are in docs/CHARACTER_ASSETS.md.
+  - Checks: all tests pass.
+- 2026-12-28, Claude, new js/reflections.js, tools/test_reflections.py; js/render.js, js/materials.js, js/walk.js, js/props.js, index.html, ARCHITECTURE.md, AGENTS.md. Reflection and glass system.
+  - Probes: box-projected reflection probes per room and corridor, captured a face per frame (Medium and up).
+  - Screen-space reflections: through the alpha of the HDR target, resolved over frames (High 24 steps, Ultra 40).
+  - Planar floor reflection on Ultra for the polished lobby, lift and kitchen floors.
+  - Glass: physically based thin panes (Fresnel, transmission through 10 mm with absorption, frosted bands, 24 mm outer windows over the city view), sorted back to front.
+  - Surfaces: brushed steel (metalness 0.8) and screens that reflect the room.
+  - Checks: still pictures do not flicker (0.0 % change once settled), the routes and the lift work on every preset, and all tests pass.
+  - Cost when switched on and off in one page: screen-space reflections about 1.3 ms on High and 4 ms on Ultra; box projection and planar too small to measure. Low keeps the old environment.
+- 2026-12-28, Claude, new js/props.js, assets/LICENSES.md, tools/test_props.py; js/walk.js, js/arch.js, index.html, ARCHITECTURE.md, AGENTS.md. Detailed office objects instead of boxes, as original procedural models; GLB files cannot be read by a page opened with a double-click.
+  - Furniture: ergonomic chairs, sit-stand desks, felt screens, storage cabinets with binders, sofas, conference tables.
+  - Equipment: monitors, laptops, keyboards, mice, desk phones, smartphones, printers in open offices and copier corners, a water dispenser, a fridge, a slide on meeting displays.
+  - Desk things: mugs, paper cups, notebooks, pens, papers, sticky notes, headphones, bottles, plants, pen holders, ID cards with lanyards, chargers, frames.
+  - Every desk and chair differs by a seeded choice. Small things are drawn only near the camera (level of detail).
+  - Anchors for seats, desks, screens, printers, water and fridge; the interaction points and footprints are unchanged.
+  - Checks: all tests pass, 13 of 13 rooms are reached. Cost at the meeting-room test spot: about 6 % more triangles and 110 more instanced draws.
+- 2026-12-28, Claude, new js/arch.js, tools/test_arch.py; js/walk.js, js/materials.js, index.html, ARCHITECTURE.md, AGENTS.md. Architectural detail of all floors, after the photos of the IT-Park floors.
+  - Ceiling: exposed services under the black ceiling (round ducts with bands, hangers, diffusers and risers, cable trays, sprinkler heads) and pendant LED profiles with end caps.
+  - Structure and doors: facade columns where nothing stands, a facade transom, long steel pull handles on doors, sockets on solid walls.
+  - Lift lobbies and signs: lift call panels, a light-grey porcelain lobby floor, a reception counter in every lift lobby, lime edges and stand-offs on department signs.
+  - Rooms: kitchen units with doors, handles, sink, tap, splashback and LED strip; meeting-room displays; floor boxes and cable spines at desks.
+  - Floor plans, doors and lifts are unchanged.
+  - Checks: all 13 rooms of floor 6 are reached by route, and no room, lift or start spot is blocked on floors 5, 6, 9, 10 and 11. All tests pass.
+  - Cost: about 7 % more triangles and 18 more draw calls.
+- 2026-12-28, Claude, new js/materials.js, assets/materials.js, tools/build_materials.py, tools/test_materials.py; js/walk.js, index.html, SOURCES.md, ARCHITECTURE.md, AGENTS.md. PBR material library from CC0 textures (Poly Haven, ambientCG) for oak, walnut, concrete, marble, ceramic tiles, painted walls, carpet, fabric, leather, brushed stainless steel, aluminium, plastic, rubber and glass. Each material has colour, normal and ORM maps, mapped in world metres, with fingerprints, scratches and anti-repeat variation. The furniture now uses these materials by meaning: fabric or leather chairs, rubber casters, powder-coated desk frames, a walnut conference table, marble lift lobbies, tiled kitchens, a concrete core, aluminium mullions and frames. New evening light (artificial only, dark city). Cost on High is about 13 % frame time, on Low nothing measurable; the game loads 1.3 MB more. Without assets/materials.js the old surfaces are used.
+- 2026-12-28, Claude, new js/render.js, tools/test_render.py; js/walk.js, js/text-campus.js, index.html, ARCHITECTURE.md, AGENTS.md. Rendering foundation of the 3D walk:
+  - Colour: linear/sRGB colour management, ACES filmic, exposure per daylight with eye adaptation.
+  - Pipeline: a pass pipeline in half-float HDR (ambient occlusion, bloom, adaptation, final grade, FXAA) with 4× MSAA on High and Ultra.
+  - Shadows: PCF from an overhead office light, drawn once per floor; Ultra adds live shadows of people.
+  - Environment: a procedural HDR interior environment, and .hdr loading.
+  - Settings: Low/Medium/High/Ultra presets and a resolution scale, from a new Graphics button in 3D, stored in localStorage `itpark-graphics`.
+  - Look: fixed washed-out light (the studio environment reflected a white ceiling in every floor), faces lit evenly, contact decals as strong as before in linear blending.
+  - Speed, Intel UHD 770 at 1280 × 720, interleaved test: Low as fast as before, Medium +5 % frame time, High +13 %, Ultra +64 %. Screenshots before and after are in tools/shots/render/.
 - 2026-12-28, Claude, js/walk.js, js/folk.js, new trailer/ (scripts, out/), .gitignore. Trailer for the IT Park GameDev Challenge (2:50, 1080p, see trailer/README.md). 3D look: PBR materials with roughness maps (wood, stone, carpet, brushed metal, glass, skin, cloth, lenses), ACES tone mapping, image-based light from a prefiltered studio environment, morning/midday/afternoon daylight from the career clock. The kitchen has a real espresso machine instead of a black box. `Cine3D` in walk.js sets the camera for recordings (pose, floor, height, FOV, pixel ratio, daylight); it changes nothing while it is not called.
 - 2026-12-25, Claude, new js/icons.js; index.html, js/workos.js, career, 4-story, css/workos.css, css/studio.css. Line icons drawn for the game across the career screens (menu, header button, app menu, clock, energy, stress, coffee, task types, ask, wait, send, calendar, mail senders, steps, legal basis, toasts), set from data attributes after each redraw. In the founder game the person's words are now in the right panel above the answers on every screen width; the floating bubble on the picture is gone, and the steps and the quick check show who is speaking.
 - 2026-12-25, Claude, index.html, js/language.js, academy, career, css/workos.css, tools/test_career.py, test_languages, test_day. English only for now: ENGLISH_ONLY in js/language.js keeps the game in English and hides the language pickers (set it to false to bring the four languages back). The page tells the browser not to translate it, which caused mixed text such as "Zelyonaya gostinaya". Language tests skip while English only.
