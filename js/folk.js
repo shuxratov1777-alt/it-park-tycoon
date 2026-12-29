@@ -78,13 +78,14 @@ const Folk=Q=>{
   };
   return api
  }
- const skinMat=new Q.MeshPhongMaterial({vertexColors:true,shininess:14,specular:0x1c1512});
- const lipMat=new Q.MeshPhongMaterial({vertexColors:true,shininess:26,specular:0x2a2020,side:Q.DoubleSide});
- const clothMat=new Q.MeshPhongMaterial({vertexColors:true,shininess:6,specular:0x0c0c0c,side:Q.DoubleSide});
- const eyeMat=new Q.MeshPhongMaterial({vertexColors:true,shininess:90,specular:0x262626});
- const lensMat=new Q.MeshPhongMaterial({color:0xdfeaf0,transparent:true,opacity:.13,shininess:120,specular:0xffffff,depthWrite:false});
- const darkLens=new Q.MeshPhongMaterial({color:0x14161a,transparent:true,opacity:.93,shininess:120,specular:0x888888});
- const tintLens=new Q.MeshPhongMaterial({color:0x5a4a48,transparent:true,opacity:.45,shininess:120,specular:0xaaaaaa,depthWrite:false});
+ // Physically based: skin with a soft sheen, matte fabric, wet eyes, clear or tinted lenses.
+ const skinMat=new Q.MeshStandardMaterial({vertexColors:true,roughness:.58,metalness:0,envMapIntensity:.45});
+ const lipMat=new Q.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:0,side:Q.DoubleSide,envMapIntensity:.5});
+ const clothMat=new Q.MeshStandardMaterial({vertexColors:true,roughness:.86,metalness:0,side:Q.DoubleSide,envMapIntensity:.4});
+ const eyeMat=new Q.MeshStandardMaterial({vertexColors:true,roughness:.12,metalness:0,envMapIntensity:.8});
+ const lensMat=new Q.MeshStandardMaterial({color:0xdfeaf0,transparent:true,opacity:.13,roughness:.03,metalness:0,depthWrite:false,envMapIntensity:1.4});
+ const darkLens=new Q.MeshStandardMaterial({color:0x14161a,transparent:true,opacity:.93,roughness:.08,metalness:.2});
+ const tintLens=new Q.MeshStandardMaterial({color:0x5a4a48,transparent:true,opacity:.45,roughness:.05,metalness:0,depthWrite:false});
 
  // ---- HEAD. Chin at 0, crown at .228. Rows: [y, half width, front depth, back depth].
  const RAW=[[.021,0,0,0],[.009,.028,.034,.018],[.003,.040,.064,.028],[.012,.050,.078,.036],[.032,.0605,.0845,.052],[.058,.0685,.086,.069],[.088,.0745,.0865,.083],[.115,.0765,.086,.093],[.142,.0775,.0885,.098],[.168,.0755,.0855,.097],[.193,.067,.075,.086],[.211,.053,.057,.066],[.223,.031,.033,.037],[.2275,0,0,0]];
